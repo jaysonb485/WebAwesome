@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATooltip : WAComponentBase
+    public partial class WATooltip : WAComponentBase<WATooltip>
     {
         #region Parameters
         /// <summary>
@@ -84,34 +79,28 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        private string PlacementString
+        private string PlacementString => Placement switch
         {
-            get
-            {
-                return Placement switch
-                {
-                    TooltipPlacement.Top => "top",
-                    TooltipPlacement.TopStart => "top-start",
-                    TooltipPlacement.TopEnd => "top-end",
-                    TooltipPlacement.Bottom => "bottom",
-                    TooltipPlacement.BottomStart => "bottom-start",
-                    TooltipPlacement.BottomEnd => "bottom-end",
-                    TooltipPlacement.Right => "right",
-                    TooltipPlacement.RightStart => "right-start",
-                    TooltipPlacement.RightEnd => "right-end",
-                    TooltipPlacement.Left => "left",
-                    TooltipPlacement.LeftStart => "left-start",
-                    TooltipPlacement.LeftEnd => "left-end",
-                    _ => "top"
-                };
-            }
-        }
+            TooltipPlacement.Top => "top",
+            TooltipPlacement.TopStart => "top-start",
+            TooltipPlacement.TopEnd => "top-end",
+            TooltipPlacement.Bottom => "bottom",
+            TooltipPlacement.BottomStart => "bottom-start",
+            TooltipPlacement.BottomEnd => "bottom-end",
+            TooltipPlacement.Right => "right",
+            TooltipPlacement.RightStart => "right-start",
+            TooltipPlacement.RightEnd => "right-end",
+            TooltipPlacement.Left => "left",
+            TooltipPlacement.LeftStart => "left-start",
+            TooltipPlacement.LeftEnd => "left-end",
+            _ => "top"
+        };
 
         private string TriggerString
         {
             get
             {
-                var result =  string.Join(" ",
+                var result = string.Join(" ",
                     Enum.GetValues<TooltipTrigger>()
                         .Cast<TooltipTrigger>()
                         .Where(t => t != TooltipTrigger.Manual && Trigger.HasFlag(t))
@@ -129,14 +118,16 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Public Methods
-        
+
         public async Task ShowAsync()
         {
             Open = true;
             await InvokeAsync(StateHasChanged);
         }
-        public void Show() => _ = ShowAsync();
-
+        public void Show()
+        {
+            _ = ShowAsync();
+        }
 
         public async Task HideAsync()
         {
@@ -144,10 +135,15 @@ namespace WebAwesomeBlazor.Components
             StateHasChanged();
         }
 
-        public void Hide() => _ = HideAsync();
+        public void Hide()
+        {
+            _ = HideAsync();
+        }
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-tooltip";
+        #endregion  
     }
 
 

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAStepper : WAComponentBase
+    public partial class WAStepper : WAComponentBase<WAStepper>
     {
         #region Parameters
         [Parameter]
@@ -49,63 +49,25 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string OrientationString
+        private string OrientationString => Orientation switch
         {
-            get
-            {
-                return Orientation switch
-                {
-                    StepperOrientation.Horizontal => "horizontal",
-                    StepperOrientation.Vertical => "vertical",
-                    StepperOrientation.Auto => "auto",
-                    _ => "horizontal"
-                };
-            }
-        }
+            StepperOrientation.Horizontal => "horizontal",
+            StepperOrientation.Vertical => "vertical",
+            StepperOrientation.Auto => "auto",
+            _ => "horizontal"
+        };
 
         #endregion
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
-
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAStepper> objRef = default!;
-        #endregion
+
 
         #region Event Handlers
         [JSInvokable]
@@ -138,7 +100,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("goTo", Element, Step);
         }
 
-        public void GoToStep(string Step) => _ = GoToStepAsync(Step);
+        public void GoToStep(string Step)
+        {
+            _ = GoToStepAsync(Step);
+        }
 
         /// <summary>
         /// Advances to the step after the active one, if any.
@@ -149,7 +114,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("next", Element);
         }
 
-        public void NextStep() => _ = NextStepAsync();
+        public void NextStep()
+        {
+            _ = NextStepAsync();
+        }
 
         /// <summary>
         /// Goes back to the step before the active one, if any.
@@ -160,9 +128,16 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("previous", Element);
         }
 
-        public void PreviousStep() => _ = PreviousStepAsync();
+        public void PreviousStep()
+        {
+            _ = PreviousStepAsync();
+        }
 
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-stepper";
+        #endregion    
     }
 
 

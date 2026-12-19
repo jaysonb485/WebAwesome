@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAToast : WAComponentBase
+    public partial class WAToast : WAComponentBase<WAToast>
     {
 
         #region Parameters
@@ -15,22 +15,16 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        private string PlacementString
+        private string PlacementString => Placement switch
         {
-            get
-            {
-                return Placement switch
-                {
-                    ToastPlacement.TopStart => "top-start",
-                    ToastPlacement.TopEnd => "top-end",
-                    ToastPlacement.TopCenter => "top-center",
-                    ToastPlacement.BottomStart => "bottom-start",
-                    ToastPlacement.BottomEnd => "bottom-end",
-                    ToastPlacement.BottomCenter => "bottom-center",
-                    _ => "top-end",
-                };
-            }
-        }
+            ToastPlacement.TopStart => "top-start",
+            ToastPlacement.TopEnd => "top-end",
+            ToastPlacement.TopCenter => "top-center",
+            ToastPlacement.BottomStart => "bottom-start",
+            ToastPlacement.BottomEnd => "bottom-end",
+            ToastPlacement.BottomCenter => "bottom-center",
+            _ => "top-end",
+        };
 
         #endregion
 
@@ -61,7 +55,7 @@ namespace WebAwesomeBlazor.Components
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnComponentDefined()
         {
             if (_pendingPrependId != null)
             {
@@ -72,14 +66,6 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-
-            }
-            return base.DisposeAsyncCore(disposing);
-        }
 
         #endregion
 
@@ -114,6 +100,9 @@ namespace WebAwesomeBlazor.Components
         }
 
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-toast";
+        #endregion  
 
         internal class DynamicToast
         {

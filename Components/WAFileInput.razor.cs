@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAFileInput : WAComponentBase
+    public partial class WAFileInput : WAComponentBase<WAFileInput>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -76,35 +76,23 @@ namespace WebAwesomeBlazor.Components
         #region Computed  Properties
 
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    FileInputSize.XSmall => "xs",
-                    FileInputSize.Small => "s",
-                    FileInputSize.Medium => "m",
-                    FileInputSize.Large => "l",
-                    FileInputSize.XLarge => "xl",
-                    FileInputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            FileInputSize.XSmall => "xs",
+            FileInputSize.Small => "s",
+            FileInputSize.Medium => "m",
+            FileInputSize.Large => "l",
+            FileInputSize.XLarge => "xl",
+            FileInputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
-        string CaptureString
+        string CaptureString => Capture switch
         {
-            get
-            {
-                return Capture switch
-                {
-                    FileInputCapture.User => "user",
-                    FileInputCapture.Environment => "environment",
-                    _ => string.Empty
-                };
-            }
-        }
+            FileInputCapture.User => "user",
+            FileInputCapture.Environment => "environment",
+            _ => string.Empty
+        };
         #endregion
 
         #region Private Methods
@@ -125,7 +113,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         /// <summary>
         /// Get a list of files selected in the file input. Each file is represented as a JsFileInfo object, which contains metadata about the file and a method to open a read stream for the file's contents.
@@ -162,6 +153,11 @@ namespace WebAwesomeBlazor.Components
             return new JsFileStream(JSRuntime, streamRef, chunkSize);
         }
         #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-file-input";
+        #endregion        
 
     }
 
@@ -222,10 +218,25 @@ namespace WebAwesomeBlazor.Components
         }
 
         public override void Flush() { }
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-        public override void SetLength(long value) => throw new NotSupportedException();
-        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void SetLength(long value)
+        {
+            throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     #endregion

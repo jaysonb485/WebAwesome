@@ -1,5 +1,5 @@
-﻿export function initialize(elementId, dotnetHelper) {
-    const element = document.getElementById(elementId);
+﻿export function initialize(element, dotnetHelper) {
+    
     if (!element) return null;
 
     // Capture handler so it can be removed later

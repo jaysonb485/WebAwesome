@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAProgressBar : WAComponentBase
+    public partial class WAProgressBar : WAComponentBase<WAProgressBar>
     {
         #region Parameters
         /// <summary>
@@ -55,11 +50,14 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-    ($"--track-height: {TrackHeight}", !String.IsNullOrEmpty(TrackHeight)),
-    ($"--track-color: {TrackColor}", !String.IsNullOrEmpty(TrackColor)),
-    ($"--indicator-color: {IndicatorColor}", !String.IsNullOrEmpty(IndicatorColor))
+    ($"--track-height: {TrackHeight}", !string.IsNullOrEmpty(TrackHeight)),
+    ($"--track-color: {TrackColor}", !string.IsNullOrEmpty(TrackColor)),
+    ($"--indicator-color: {IndicatorColor}", !string.IsNullOrEmpty(IndicatorColor))
 );
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-progress-bar";
+        #endregion    
 
     }
 

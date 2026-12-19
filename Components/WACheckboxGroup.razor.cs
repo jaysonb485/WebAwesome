@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACheckboxGroup : WAComponentBase
+    public partial class WACheckboxGroup : WAComponentBase<WACheckboxGroup>
     {
         #region Parameters
         /// <summary>
@@ -41,31 +41,22 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    CheckboxGroupSize.XSmall => "xs",
-                    CheckboxGroupSize.Small => "s",
-                    CheckboxGroupSize.Medium => "m",
-                    CheckboxGroupSize.Large => "l",
-                    CheckboxGroupSize.XLarge => "xl",
-                    CheckboxGroupSize.Inherit => "inherit",
-                    _ => ""
-                };
-            }
-        }
-        string OrientationString
-        {
-            get
-            {
-                return (Orientation == CheckboxGroupOrientation.Vertical) ? "vertical" : "horizontal";
-            }
-        }
+            CheckboxGroupSize.XSmall => "xs",
+            CheckboxGroupSize.Small => "s",
+            CheckboxGroupSize.Medium => "m",
+            CheckboxGroupSize.Large => "l",
+            CheckboxGroupSize.XLarge => "xl",
+            CheckboxGroupSize.Inherit => "inherit",
+            _ => ""
+        };
+        string OrientationString => (Orientation == CheckboxGroupOrientation.Vertical) ? "vertical" : "horizontal";
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-checkbox-group";
+        #endregion
     }
 
 

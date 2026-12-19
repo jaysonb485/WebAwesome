@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACard : WAComponentBase
+    public partial class WACard : WAComponentBase<WACard>
     {
         #region Parameters
 
@@ -98,41 +93,31 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    CardAppearance.Accent => "accent",
-                    CardAppearance.Filled => "filled",
-                    CardAppearance.FilledOutlined => "filled-outlined",
-                    CardAppearance.Outlined => "outlined",
-                    CardAppearance.Plain => "plain",
-                    _ => "outlined"
-                };
-            }
-        }
+            CardAppearance.Accent => "accent",
+            CardAppearance.Filled => "filled",
+            CardAppearance.FilledOutlined => "filled-outlined",
+            CardAppearance.Outlined => "outlined",
+            CardAppearance.Plain => "plain",
+            _ => "outlined"
+        };
 
 
 
-        string _orientationString
+        string _orientationString => Orientation switch
         {
-            get
-            {
-                return Orientation switch
-                {
-                    CardOrientation.Horizontal => "horizontal",
-                    CardOrientation.Vertical => "vertical",
-                    _ => "vertical"
-                };
-            }
-        }
+            CardOrientation.Horizontal => "horizontal",
+            CardOrientation.Vertical => "vertical",
+            _ => "vertical"
+        };
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--spacing: {Spacing}", !String.IsNullOrEmpty(Spacing))
+            ($"--spacing: {Spacing}", !string.IsNullOrEmpty(Spacing))
         );
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-card";
+        #endregion
     }
 }

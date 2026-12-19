@@ -11,16 +11,10 @@
     return element.textValue;
 }
 
-export function initialize(elementId, dotnetHelper, setValue) {
-    const element = document.getElementById(elementId);
+export function initialize(element, dotnetHelper) {
     if (!element) return null;
 
     
-    // Only set the value if explicitly provided
-    if (setValue !== undefined && setValue !== null) {
-        element.value = setValue;
-    }
-
     // Capture handlers so they can be removed later
 
     const onChange = () => {

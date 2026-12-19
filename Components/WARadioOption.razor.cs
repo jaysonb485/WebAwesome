@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARadioOption<TItem> : WAComponentBase
+    public partial class WARadioOption<TItem> : WAComponentBase<WARadioOption<TItem>>
     {
         #region Parameters
         /// <summary>
@@ -45,41 +45,32 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    RadioAppearance.Button => "button",
-                    _ => "default"
-                };
-            }
-        }
+            RadioAppearance.Button => "button",
+            _ => "default"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    RadioSize.XSmall => "xs",
-                    RadioSize.Small => "s",
-                    RadioSize.Medium => "m",
-                    RadioSize.Large => "l",
-                    RadioSize.XLarge => "xl",
-                    RadioSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            RadioSize.XSmall => "xs",
+            RadioSize.Small => "s",
+            RadioSize.Medium => "m",
+            RadioSize.Large => "l",
+            RadioSize.XLarge => "xl",
+            RadioSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-    ($"--checked-icon-color: {CheckedIconColor}", !String.IsNullOrEmpty(CheckedIconColor)),
+    ($"--checked-icon-color: {CheckedIconColor}", !string.IsNullOrEmpty(CheckedIconColor)),
     ($"--checked-icon-scale:  {CheckedIconScale}", CheckedIconScale.HasValue)
     );
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-radio";
+        #endregion    
 
     }
 

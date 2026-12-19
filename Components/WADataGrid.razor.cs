@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADataGrid<TItem> : WAComponentBase
+    public partial class WADataGrid<TItem> : WAComponentBase<WADataGrid<TItem>>
     {
         #region Parameters
         /// <summary>
@@ -136,7 +136,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
         #region State
 
-        private DotNetObjectReference<WADataGrid<TItem>>? objRef;
         private readonly List<DataGridColumn<TItem>> _columns = new();
         private IEnumerable<TItem> _currentPageItems = Enumerable.Empty<TItem>();
         private JsonSerializerOptions jsonOptions = new() { PropertyNamingPolicy = null };
@@ -144,48 +143,30 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed Properties
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    DataGridAppearance.Outlined => "outlined",
-                    DataGridAppearance.Plain => "plain",
-                    _ => "outlined"
-                };
-            }
-        }
+            DataGridAppearance.Outlined => "outlined",
+            DataGridAppearance.Plain => "plain",
+            _ => "outlined"
+        };
 
-        string RowSelectionModeString
+        string RowSelectionModeString => RowSelectionMode switch
         {
-            get
-            {
-                return RowSelectionMode switch
-                {
-                    DataGridRowSelection.None => "none",
-                    DataGridRowSelection.Single => "single",
-                    DataGridRowSelection.Multiple => "multiple",
-                    _ => "none"
-                };
-            }
-        }
+            DataGridRowSelection.None => "none",
+            DataGridRowSelection.Single => "single",
+            DataGridRowSelection.Multiple => "multiple",
+            _ => "none"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    DataGridSize.XSmall => "xs",
-                    DataGridSize.Small => "s",
-                    DataGridSize.Medium => "m",
-                    DataGridSize.Large => "l",
-                    DataGridSize.XLarge => "xl",
-                    _ => "m"
-                };
-            }
-        }
+            DataGridSize.XSmall => "xs",
+            DataGridSize.Small => "s",
+            DataGridSize.Medium => "m",
+            DataGridSize.Large => "l",
+            DataGridSize.XLarge => "xl",
+            _ => "m"
+        };
 #pragma warning disable CS0618 // Type or member is obsolete
         private Func<DataGridDataRequestArgs, Task<GridDataResult<TItem>>> DataRequestedCallback => DataRequested ?? OnDataRequest;
 #pragma warning restore CS0618
@@ -193,66 +174,18 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
-        internal void AddColumn(DataGridColumn<TItem> column) => _columns.Add(column);
-
-        #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        internal void AddColumn(DataGridColumn<TItem> column)
         {
-            if (firstRender)
-            {
-                objRef = DotNetObjectReference.Create(this);
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
-
-                var columnConfigs = _columns.Select(c => new
-                {
-                    field = c.Field,
-                    id = c.Id ?? c.Field,
-                    label = c.Label,
-                    sortable = c.Sortable,
-                    sortFn = c.SortMethod is not null ? c.SortMethodString : null,
-                    searchable = c.Searchable,
-                    filterable = c.Filterable,
-                    filterType = c.FilterTypeString,
-                    hidden = c.Hidden,
-                    resizable = c.Resizable,
-                    movable = c.Movable,
-                    pinnable = c.Pinnable,
-                    pinned = c.PinDirection is not null ? c.PinDirection : null,
-                    flex = c.Flex,
-                    width = c.Width,
-                    minWidth = c.MinWidth,
-                    align = c.Align,
-                    hasTemplate = c.Template is not null,
-                    aggregation = c.AggregationString,
-                    filterOptions = c.FilterOptions
-                }).ToList();
-
-                string jsonString = JsonSerializer.Serialize(columnConfigs, jsonOptions);
-
-                await SafeInvokeVoidAsync("initEventGrid", Element, Id!, RowKey, objRef, jsonString, RowDetailTemplate is not null);
-            }
+            _columns.Add(column);
         }
 
+        #region Lifecycle
 
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
+        protected override async Task OnInitializedAsync()
         {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-                _htmlRenderer?.Dispose();
-            }
-
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js";
+            await base.OnInitializedAsync();
         }
 
 
@@ -350,7 +283,6 @@ namespace WebAwesomeBlazor.Components
         {
             if (ShowPagination)
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
                 return await SafeInvokeAsync<int>("getPageCount", Element);
             }
             return 1;
@@ -364,7 +296,6 @@ namespace WebAwesomeBlazor.Components
         {
             if (ShowPagination)
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
                 await SafeInvokeVoidAsync("setPageSizeOptions", Element, PageSizeOptions);
             }
         }
@@ -375,7 +306,6 @@ namespace WebAwesomeBlazor.Components
         /// <returns></returns>
         public async Task<string[]> GetSelectedRowKeysAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             return await SafeInvokeAsync<string[]>("getSelectedRows", Element);
         }
 
@@ -386,7 +316,6 @@ namespace WebAwesomeBlazor.Components
         /// <param name="descending">Indicates whether to sort in descending order</param>
         public async Task SortColumnAsync(string columnId, bool descending)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("sortColumn", Element, columnId, descending);
         }
         /// <summary>
@@ -403,8 +332,6 @@ namespace WebAwesomeBlazor.Components
             }
             _currentPageItems = items ?? [];
             await InvokeAsync(StateHasChanged);
-            //await Task.Yield();
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("setData", Element, JsonSerializer.Serialize(_currentPageItems, jsonOptions));
             StateHasChanged();
         }
@@ -417,7 +344,6 @@ namespace WebAwesomeBlazor.Components
         /// <returns></returns>
         public async Task SetColumnFilterOptionsAsync(string columnId, IEnumerable<DataGridColumnFilterOptions> filterOptions)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("setColumnFilterOptions", Element, columnId, filterOptions);
         }
         /// <summary>
@@ -430,7 +356,6 @@ namespace WebAwesomeBlazor.Components
         /// <returns>Number of rows copied.</returns>
         public async Task<int> CopySelectedRowsAsync(string[]? columnIds = null, bool includeHeaders = true, DataGridCopyFormat format = DataGridCopyFormat.Tsv, bool escapeFormulas = true)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             return await SafeInvokeAsync<int>("copySelectedRows", Element, columnIds ?? [], includeHeaders, format, escapeFormulas);
         }
 
@@ -439,7 +364,6 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         public async Task ExpandAllRowsAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("expandAllRows", Element);
         }
 
@@ -449,7 +373,6 @@ namespace WebAwesomeBlazor.Components
         /// <param name="rowKey">Row key (ID) to expand</param>
         public async Task ExpandRowAsync(string rowKey)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("expandRow", Element, rowKey);
         }
 
@@ -463,7 +386,6 @@ namespace WebAwesomeBlazor.Components
         /// <param name="EscapeFormulas">Formulas should be escaped</param>
         public async Task ExportDataAsCsvAsync(string? fileName, string[]? columnIds = null, bool includeHeaders = true, string delimiter = ",", bool EscapeFormulas = true)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("exportDataAsCsv", Element, fileName ?? "", columnIds ?? [], includeHeaders, delimiter, EscapeFormulas);
 
         }
@@ -473,7 +395,6 @@ namespace WebAwesomeBlazor.Components
         /// <returns></returns>
         public async Task ReloadAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WADataGrid.razor.js");
             await SafeInvokeVoidAsync("reload", Element);
         }
 
@@ -487,14 +408,46 @@ namespace WebAwesomeBlazor.Components
                 System.Reflection.BindingFlags.IgnoreCase | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
             return prop?.GetValue(item)?.ToString() ?? string.Empty;
         }
+        protected override async Task OnComponentDefined()
+        {
 
-    }
+            var columnConfigs = _columns.Select(c => new
+            {
+                field = c.Field,
+                id = c.Id ?? c.Field,
+                label = c.Label,
+                sortable = c.Sortable,
+                sortFn = c.SortMethod is not null ? c.SortMethodString : null,
+                searchable = c.Searchable,
+                filterable = c.Filterable,
+                filterType = c.FilterTypeString,
+                hidden = c.Hidden,
+                resizable = c.Resizable,
+                movable = c.Movable,
+                pinnable = c.Pinnable,
+                pinned = c.PinDirection is not null ? c.PinDirection : null,
+                flex = c.Flex,
+                width = c.Width,
+                minWidth = c.MinWidth,
+                align = c.Align,
+                hasTemplate = c.Template is not null,
+                aggregation = c.AggregationString,
+                filterOptions = c.FilterOptions
+            }).ToList();
 
+            string jsonString = JsonSerializer.Serialize(columnConfigs, jsonOptions);
+
+            await SafeInvokeVoidAsync("initEventGrid", Element, Id!, RowKey, ObjRef!, jsonString, RowDetailTemplate is not null);
+        }
 
         #endregion
 
-}
+        #region Private properties
+        protected override string? WAComponent => "wa-data-grid";
+        #endregion
 
+    }
+}
 public class GridDataResult<TItem>
 {
     public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
@@ -506,7 +459,10 @@ public class RenderFragmentWrapper : IComponent
 {
     private RenderHandle _renderHandle;
 
-    public void Attach(RenderHandle renderHandle) => _renderHandle = renderHandle;
+    public void Attach(RenderHandle renderHandle)
+    {
+        _renderHandle = renderHandle;
+    }
 
     public Task SetParametersAsync(ParameterView parameters)
     {

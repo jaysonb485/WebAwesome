@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATextArea : WAComponentBase
+    public partial class WATextArea : WAComponentBase<WATextArea>
     {
         #region Parameters
         /// <summary>
@@ -128,111 +128,61 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string AppearanceString
+        private string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    TextAreaAppearance.Filled => "filled",
-                    TextAreaAppearance.Outlined => "outlined",
-                    TextAreaAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            TextAreaAppearance.Filled => "filled",
+            TextAreaAppearance.Outlined => "outlined",
+            TextAreaAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        private string SizeString
+        private string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    TextAreaSize.XSmall => "xs",
-                    TextAreaSize.Small => "s",
-                    TextAreaSize.Medium => "m",
-                    TextAreaSize.Large => "l",
-                    TextAreaSize.XLarge => "xl",
-                    TextAreaSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            TextAreaSize.XSmall => "xs",
+            TextAreaSize.Small => "s",
+            TextAreaSize.Medium => "m",
+            TextAreaSize.Large => "l",
+            TextAreaSize.XLarge => "xl",
+            TextAreaSize.Inherit => "inherit",
+            _ => "m"
+        };
 
 
-        private string ResizeString
+        private string ResizeString => ResizeMode switch
         {
-            get
-            {
-                return ResizeMode switch
-                {
-                    TextAreaResize.None => "none",
-                    TextAreaResize.Vertical => "vertical",
-                    TextAreaResize.Horizontal => "horizontal",
-                    TextAreaResize.Both => "both",
-                    TextAreaResize.Auto => "auto",
-                    _ => "vertical"
-                };
-            }
-        }
+            TextAreaResize.None => "none",
+            TextAreaResize.Vertical => "vertical",
+            TextAreaResize.Horizontal => "horizontal",
+            TextAreaResize.Both => "both",
+            TextAreaResize.Auto => "auto",
+            _ => "vertical"
+        };
 
-        private string AutoCapitalizeString
+        private string AutoCapitalizeString => AutoCapitalize switch
         {
-            get
-            {
-                return AutoCapitalize switch
-                {
-                    TextAreaAutoCapitalize.Off => "off",
-                    TextAreaAutoCapitalize.On => "on",
-                    TextAreaAutoCapitalize.None => "none",
-                    TextAreaAutoCapitalize.Sentences => "sentences",
-                    TextAreaAutoCapitalize.Words => "words",
-                    TextAreaAutoCapitalize.Characters => "characters",
-                    _ => ""
-                };
-            }
-        }
+            TextAreaAutoCapitalize.Off => "off",
+            TextAreaAutoCapitalize.On => "on",
+            TextAreaAutoCapitalize.None => "none",
+            TextAreaAutoCapitalize.Sentences => "sentences",
+            TextAreaAutoCapitalize.Words => "words",
+            TextAreaAutoCapitalize.Characters => "characters",
+            _ => ""
+        };
         #endregion
 
 
         #region Lifecycle
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                    objRef?.Dispose();
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-            }
-
-        }
 
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-            AdditionalAttributes ??= new Dictionary<string, object>();
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
             base.OnInitialized();
-        }
-
-        protected override async Task OnAfterRenderAsync(bool FirstRender)
-        {
-            if (FirstRender)
-            {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value!);
-            }
         }
 
         protected override async Task OnParametersSetAsync()
@@ -242,7 +192,6 @@ namespace WebAwesomeBlazor.Components
                 previousValue = Value ?? string.Empty;
 
                 // Run your JS update logic here
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, Value!);
             }
         }
@@ -271,7 +220,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WATextArea> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         private string previousValue = string.Empty;
         #endregion
@@ -287,14 +235,19 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetValueAsync(string value)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", Id!, value!);
             await ValueChanged.InvokeAsync(value);
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(string value) => _ = SetValueAsync(value);
+        public void SetValue(string value)
+        {
+            _ = SetValueAsync(value);
+        }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-textarea";
+        #endregion  
 
     }
 

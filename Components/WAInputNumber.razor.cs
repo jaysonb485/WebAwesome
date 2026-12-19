@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAInputNumber<TValue> : WAComponentBase
+    public partial class WAInputNumber<TValue> : WAComponentBase<WAInputNumber<TValue>>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -154,87 +154,52 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    InputAppearance.Filled => "filled",
-                    InputAppearance.Outlined => "outlined",
-                    InputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                };
-            }
-        }
-        string SizeString
+            InputAppearance.Filled => "filled",
+            InputAppearance.Outlined => "outlined",
+            InputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+        };
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
         #endregion
 
         #region Lifecycle
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
+
+        protected override async Task OnComponentDefined()
         {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
 
-                objRef?.Dispose();
+            var currentValue = Value; // object
 
-            }
+            if (currentValue is null || !TryParseValue(currentValue, out var value))
+                Value = default!;
+            //else if (Min is not null && IsLeftGreaterThanRight(Min, Value)) // value < min
+            //    Value = Min;
+            //else if (Max is not null && IsLeftGreaterThanRight(Value, Max)) // value > max
+            //    Value = Max;
+            else
+                Value = value;
 
-        }
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
+            await SetValueAsync(Value);
 
+            await ValueChanged.InvokeAsync(Value);
 
-                var currentValue = Value; // object
-
-                if (currentValue is null || !TryParseValue(currentValue, out var value))
-                    Value = default!;
-                //else if (Min is not null && IsLeftGreaterThanRight(Min, Value)) // value < min
-                //    Value = Min;
-                //else if (Max is not null && IsLeftGreaterThanRight(Value, Max)) // value > max
-                //    Value = Max;
-                else
-                    Value = value;
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value!);
-
-                await ValueChanged.InvokeAsync(Value);
-            }
-
-            await base.OnAfterRenderAsync(firstRender);
         }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (Min is not null && Max is not null && (Min > Max))
                 throw new InvalidOperationException("The Min parameter value is greater than the Max parameter value.");
@@ -284,8 +249,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-
                 await SafeInvokeVoidAsync("setValue", Id!, Value);
             }
 
@@ -297,8 +260,6 @@ namespace WebAwesomeBlazor.Components
             {
                 previousValue = Value;
 
-                // Run your JS update logic here
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, Value!);
             }
         }
@@ -341,7 +302,6 @@ namespace WebAwesomeBlazor.Components
 
         #region State
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WAInputNumber<TValue>> objRef = default!;
         private string step = default!;
         private TValue previousValue = default!;
 
@@ -562,22 +522,29 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetValueAsync(TValue value)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", Id!, value!);
             await ValueChanged.InvokeAsync(value);
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(TValue value) => _ = SetValueAsync(value);
+        public void SetValue(TValue value)
+        {
+            _ = SetValueAsync(value);
+        }
 
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-input";
+        #endregion    
 
     }
 

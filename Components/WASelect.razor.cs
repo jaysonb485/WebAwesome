@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASelect : WAComponentBase
+    public partial class WASelect : WAComponentBase<WASelect>
     {
         #region Parameters
         /// <summary>
@@ -151,41 +151,29 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-    ($"--show-duration: {ShowDuration}", !String.IsNullOrEmpty(ShowDuration)),
-    ($"--hide-duration: {HideDuration}", !String.IsNullOrEmpty(HideDuration))
+    ($"--show-duration: {ShowDuration}", !string.IsNullOrEmpty(ShowDuration)),
+    ($"--hide-duration: {HideDuration}", !string.IsNullOrEmpty(HideDuration))
 );
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    SelectSize.XSmall => "xs",
-                    SelectSize.Small => "s",
-                    SelectSize.Medium => "m",
-                    SelectSize.Large => "l",
-                    SelectSize.XLarge => "xl",
-                    SelectSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            SelectSize.XSmall => "xs",
+            SelectSize.Small => "s",
+            SelectSize.Medium => "m",
+            SelectSize.Large => "l",
+            SelectSize.XLarge => "xl",
+            SelectSize.Inherit => "inherit",
+            _ => "m"
+        };
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    SelectAppearance.Filled => "filled",
-                    SelectAppearance.Outlined => "outlined",
-                    SelectAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            SelectAppearance.Filled => "filled",
+            SelectAppearance.Outlined => "outlined",
+            SelectAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
         string[] SelectedValues
         {
@@ -206,9 +194,7 @@ namespace WebAwesomeBlazor.Components
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
+            InitJS = true;
 
             if (!Multiselect && ValueExpression != null)
             {
@@ -239,9 +225,8 @@ namespace WebAwesomeBlazor.Components
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnComponentDefined()
         {
-            if (!firstRender) return;
 
             object? initValue;
 
@@ -252,12 +237,7 @@ namespace WebAwesomeBlazor.Components
 
             if (initValue is not null)
             {
-                _instance = await SafeInvokeAsync<IJSObjectReference>(
-                    "initialize",
-                    Id!,
-                    objRef,
-                    initValue
-                );
+                await SafeInvokeVoidAsync("setValue", Id!, initValue);
             }
         }
 
@@ -287,25 +267,6 @@ namespace WebAwesomeBlazor.Components
             {
                 await SafeInvokeVoidAsync("setValue", Id!, newValue);
             }
-        }
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
         }
 
         #endregion
@@ -358,11 +319,12 @@ namespace WebAwesomeBlazor.Components
 
         #region State
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WASelect> objRef = default!;
         private string? previousValue = default!;
         private string[]? previousValues = default!;
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-select";
+        #endregion    
 
     }
 

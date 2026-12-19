@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATree : WAComponentBase
+    public partial class WATree : WAComponentBase<WATree>
     {
         #region Parameters
         /// <summary>
@@ -76,86 +76,39 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string SelectionString
+        private string SelectionString => SelectionMode switch
         {
-            get
-            {
-                return SelectionMode switch
-                {
-                    TreeSelection.Single => "single",
-                    TreeSelection.Multiple => "multiple",
-                    TreeSelection.Leaf => "leaf",
-                    TreeSelection.LeafMultiple => "leaf-multiple",
-                    _ => "single"
-                };
-            }
-        }
+            TreeSelection.Single => "single",
+            TreeSelection.Multiple => "multiple",
+            TreeSelection.Leaf => "leaf",
+            TreeSelection.LeafMultiple => "leaf-multiple",
+            _ => "single"
+        };
 
-        private string IndentStyleString
+        private string IndentStyleString => IndentGuideStyle switch
         {
-            get
-            {
-                return IndentGuideStyle switch
-                {
-                    TreeIndentStyle.Solid => "solid",
-                    TreeIndentStyle.Dashed => "dashed",
-                    TreeIndentStyle.Dotted => "dotted",
-                    _ => "solid"
-                };
-            }
-        }
+            TreeIndentStyle.Solid => "solid",
+            TreeIndentStyle.Dashed => "dashed",
+            TreeIndentStyle.Dotted => "dotted",
+            _ => "solid"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--indent-size: {IndentSize}", !String.IsNullOrEmpty(IndentSize)),
-            ($"--indent-guide-color: {IndentGuideColor}", !String.IsNullOrEmpty(IndentGuideColor)),
-            ($"--indent-guide-offset: {IndentGuideOffset}", !String.IsNullOrEmpty(IndentGuideOffset)),
-            ($"--indent-guide-style: {IndentStyleString}", !String.IsNullOrEmpty(IndentStyleString)),
-            ($"--indent-guide-width: {IndentGuideWidth}", !String.IsNullOrEmpty(IndentGuideWidth))
+            ($"--indent-size: {IndentSize}", !string.IsNullOrEmpty(IndentSize)),
+            ($"--indent-guide-color: {IndentGuideColor}", !string.IsNullOrEmpty(IndentGuideColor)),
+            ($"--indent-guide-offset: {IndentGuideOffset}", !string.IsNullOrEmpty(IndentGuideOffset)),
+            ($"--indent-guide-style: {IndentStyleString}", !string.IsNullOrEmpty(IndentStyleString)),
+            ($"--indent-guide-width: {IndentGuideWidth}", !string.IsNullOrEmpty(IndentGuideWidth))
             );
         #endregion
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
+            InitJS = true;
 
             base.OnInitialized();
         }
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
-
         #endregion
-
-        #region State
-        private DotNetObjectReference<WATree> objRef = default!;
-        #endregion
-
         #region Event Handlers
         [JSInvokable]
         public async Task HandleSelectionChanged(string[] selectedIds)
@@ -163,7 +116,9 @@ namespace WebAwesomeBlazor.Components
             if (SelectionChanged.HasDelegate) await SelectionChanged.InvokeAsync(selectedIds);
         }
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-tree";
+        #endregion  
     }
 
 

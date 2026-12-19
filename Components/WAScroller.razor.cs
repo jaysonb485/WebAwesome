@@ -1,14 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAScroller : WAComponentBase
+    public partial class WAScroller : WAComponentBase<WAScroller>
     {
         #region Parameters
         /// <summary>
@@ -41,21 +35,19 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string OrientationString
-        {
-            get
-            {
-                return (Orientation == ScrollerOrientation.Vertical) ? "vertical" : "horizontal";
-            }
-        }
+        string OrientationString => (Orientation == ScrollerOrientation.Vertical) ? "vertical" : "horizontal";
 
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--shadow-color:{ShadowColor}", !String.IsNullOrEmpty(ShadowColor)),
-            ($"--shadow-size:{ShadowSize}", !String.IsNullOrEmpty(ShadowSize))
+            ($"--shadow-color:{ShadowColor}", !string.IsNullOrEmpty(ShadowColor)),
+            ($"--shadow-size:{ShadowSize}", !string.IsNullOrEmpty(ShadowSize))
             );
 
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-scroller";
+        #endregion    
+
 
     }
 

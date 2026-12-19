@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASkeleton : WAComponentBase
+    public partial class WASkeleton : WAComponentBase<WASkeleton>
     {
         #region Parameters
         /// <summary>
@@ -46,31 +41,27 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string EffectString
+        string EffectString => Effect switch
         {
-            get
-            {
-                return Effect switch
-                {
-                    SkeletonEffect.None => "none",
-                    SkeletonEffect.Sheen => "sheen",
-                    SkeletonEffect.Pulse => "pulse",
-                    _ => "none"
-                };
-            }
-        }
+            SkeletonEffect.None => "none",
+            SkeletonEffect.Sheen => "sheen",
+            SkeletonEffect.Pulse => "pulse",
+            _ => "none"
+        };
 
 
         protected override string StyleNames => BuildStyleNames(Style,
-            ($"height: {Height}", !String.IsNullOrEmpty(Height)),
-            ($"width: {Width}", !String.IsNullOrEmpty(Width)),
-            ($"--color: {Color}", !String.IsNullOrEmpty(Color)),
-            ($"--sheen-color: {SheenColor}", !String.IsNullOrEmpty(SheenColor)),
-            ($"--border-radius: {BorderRadius}", !String.IsNullOrEmpty(BorderRadius))
+            ($"height: {Height}", !string.IsNullOrEmpty(Height)),
+            ($"width: {Width}", !string.IsNullOrEmpty(Width)),
+            ($"--color: {Color}", !string.IsNullOrEmpty(Color)),
+            ($"--sheen-color: {SheenColor}", !string.IsNullOrEmpty(SheenColor)),
+            ($"--border-radius: {BorderRadius}", !string.IsNullOrEmpty(BorderRadius))
         );
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-skeleton";
+        #endregion    
 
 
     }

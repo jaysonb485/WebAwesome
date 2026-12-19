@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAComboboxOption : WAComponentBase
+    public partial class WAComboboxOption : WAComponentBase<WAComboboxOption>
     {
         #region Parameters
         /// <summary>
@@ -45,6 +45,9 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-option";
+        #endregion
     }
 
 

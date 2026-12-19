@@ -1,6 +1,6 @@
 ﻿@using System.Linq.Expressions
 @using Microsoft.JSInterop
-@inherits WAComponentBase
+@inherits WAComponentBase<Extended.AutoCompleteInput<TValue>>
 @typeparam TValue
 
 <wa-popup active="@ShowPopup" sync="width" placement="bottom-start" @ref="@Element" id="@Id" @attributes="@AdditionalAttributes" class="ac-popup">

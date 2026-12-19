@@ -1,7 +1,6 @@
 ﻿// WAAnimatedImage.razor.js (ES module)
 
-export function initialize(elementId, dotnetHelper) {
-    const element = document.getElementById(elementId);
+export function initialize(element, dotnetHelper) {
     if (!element) return null;
 
     // Store handlers so we can remove them later

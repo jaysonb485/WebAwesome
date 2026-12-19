@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAZoomableFrame : WAComponentBase
+    public partial class WAZoomableFrame : WAComponentBase<WAZoomableFrame>
     {
         #region Parameters
 
@@ -124,44 +124,10 @@ namespace WebAwesomeBlazor.Components
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
+            InitJS = true;
 
             base.OnInitialized();
         }
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
-
-        #endregion
-
-        #region State
-        private DotNetObjectReference<WAZoomableFrame> objRef = default!;
         #endregion
 
         #region Private Methods
@@ -190,7 +156,11 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("zoomIn", Id!);
         }
 
-        public void ZoomIn() => _ = ZoomInAsync();
+        public void ZoomIn()
+        {
+            _ = ZoomInAsync();
+        }
+
         /// <summary>
         /// Zooms out to the previous available zoom level.
         /// </summary>
@@ -198,8 +168,15 @@ namespace WebAwesomeBlazor.Components
         {
             await SafeInvokeVoidAsync("zoomOut", Id!);
         }
-        public void ZoomOut() => _ = ZoomOutAsync();
+        public void ZoomOut()
+        {
+            _ = ZoomOutAsync();
+        }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-zoomable-frame";
+        #endregion  
     }
 
 

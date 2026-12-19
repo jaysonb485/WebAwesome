@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACheckbox : WAComponentBase
+    public partial class WACheckbox : WAComponentBase<WACheckbox>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -60,31 +60,24 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-                ($"--checked-icon-color:{CheckIconColor}", !String.IsNullOrEmpty(CheckIconColor)),
+                ($"--checked-icon-color:{CheckIconColor}", !string.IsNullOrEmpty(CheckIconColor)),
                 ($"--checked-icon-scale:{CheckIconScale?.ToString()}", CheckIconScale.HasValue)
         );
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    CheckboxSize.XSmall => "xs",
-                    CheckboxSize.Small => "s",
-                    CheckboxSize.Medium => "m",
-                    CheckboxSize.Large => "l",
-                    CheckboxSize.XLarge => "xl",
-                    CheckboxSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            CheckboxSize.XSmall => "xs",
+            CheckboxSize.Small => "s",
+            CheckboxSize.Medium => "m",
+            CheckboxSize.Large => "l",
+            CheckboxSize.XLarge => "xl",
+            CheckboxSize.Inherit => "inherit",
+            _ => "m"
+        };
         #endregion
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            AdditionalAttributes ??= [];
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
@@ -105,6 +98,10 @@ namespace WebAwesomeBlazor.Components
         }
 
 
+        #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-checkbox";
         #endregion
 
     }

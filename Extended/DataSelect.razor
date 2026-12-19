@@ -1,6 +1,4 @@
-﻿@using System.Linq.Expressions
-@using Microsoft.AspNetCore.Components.Forms
-@inherits WAComponentBase
+﻿@inherits WAComponentBase<DataSelect<TValue>>
 @typeparam TValue
 <wa-select @ref="@Element"
            id="@Id"

@@ -1,0 +1,21 @@
+﻿@inherits WAComponentBase<WATimelineItem>
+<wa-timeline-item @ref="@Element"
+              id="@Id"
+              @attributes="@AdditionalAttributes"
+              style="@StyleNames"
+              class="@ClassNames"
+              slot="@Slot"
+              variant="@(Variant.GetDescription())"
+              >
+    @if (OppositeContent != null)
+    {
+     <span slot="opposite">
+        @OppositeContent
+     </span>
+    }
+    @if (Icon != null || !String.IsNullOrWhiteSpace(IconName))
+    {
+        <WAIcon Icon="@Icon" IconName="@IconName" Slot="icon"></WAIcon>
+    }
+    @ChildContent
+</wa-timeline-item>

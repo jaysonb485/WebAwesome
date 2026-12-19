@@ -1,37 +1,37 @@
-﻿export function initialize(elementId, dotnetHelper) {
-    const element = document.getElementById(elementId);
+﻿export function initialize(element, dotnetHelper) {
+    
     if (!element) return null;
 
     // Capture handler so it can be removed later
-    const onSelectionChange = (event) => {
-        const selection = event.detail.selection.map(obj =>
-            obj.attributes.getNamedItem('value').value
-        );
-
-        dotnetHelper.invokeMethodAsync('HandleSelectionChanged', selection);
+    const onExpanded = (event) => {
+        const selection = event.detail.item.id;
+        dotnetHelper.invokeMethodAsync('HandleItemExpanded', selection);
     };
 
+    const onCollapsed = (evemt) => {
+        const selection = event.detail.item.id;
+        dotnetHelper.invokeMethodAsync('HandleItemCollapsed', selection);
+    }
     // Register listener
-    element.addEventListener('wa-selection-change', onSelectionChange);
+    element.addEventListener('wa-after-expand', onExpanded);
+    element.addEventListener('wa-after-collapse', onCollapsed);
 
     // Return cleanup object
     return {
         dispose: () => {
-            element.removeEventListener('wa-selection-change', onSelectionChange);
+            element.removeEventListener('wa-after-expand', onExpanded);
+            element.removeEventListener('wa-after-collapse', onCollapsed);
         }
     };
 }
 
 export function collapseAll(elementId) {
-    const element = document.getElementById(elementId);
     if (!element) return;
 
     element.collapseAll();
 }
 
 export function expandAll(elementId) {
-    const element = document.getElementById(elementId);
-    console.log(element);
     if (!element) return;
 
     element.expandAll();

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACarousel : WAComponentBase
+    public partial class WACarousel : WAComponentBase<WACarousel>
     {
         #region Parameters
 
@@ -81,28 +81,15 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed Properties
-        string OrientationString
-        {
-            get
-            {
-                return (Orientation == CarouselOrientation.Horizontal) ? "horizontal" : "vertical";
-            }
-        }
+        string OrientationString => (Orientation == CarouselOrientation.Horizontal) ? "horizontal" : "vertical";
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--aspect-ratio: {AspectRatio}", !String.IsNullOrEmpty(AspectRatio)),
-            ($"--scroll-hint: {ScrollHint}", !String.IsNullOrEmpty(ScrollHint)),
-            ($"--slide-gap: {SlideGap}", !String.IsNullOrEmpty(SlideGap))
+            ($"--aspect-ratio: {AspectRatio}", !string.IsNullOrEmpty(AspectRatio)),
+            ($"--scroll-hint: {ScrollHint}", !string.IsNullOrEmpty(ScrollHint)),
+            ($"--slide-gap: {SlideGap}", !string.IsNullOrEmpty(SlideGap))
         );
         #endregion
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
 
         protected override async ValueTask DisposeAsyncCore(bool disposing)
         {
@@ -117,14 +104,13 @@ namespace WebAwesomeBlazor.Components
                 catch (JSDisconnectedException)
                 {
                 }
-                objRef?.Dispose();
+                ObjRef?.Dispose();
             }
         }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -148,7 +134,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("goToSlide", Id!, index);
         }
 
-        public void GoToSlide(int index) => _ = GoToSlideAsync((int)index);
+        public void GoToSlide(int index)
+        {
+            _ = GoToSlideAsync((int)index);
+        }
 
         /// <summary>
         /// Move the carousel forward by SlidesPerMove slides.
@@ -158,7 +147,11 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("nextSlide", Id!);
         }
 
-        public void NextSlide() => _ = NextSlideAsync();
+        public void NextSlide()
+        {
+            _ = NextSlideAsync();
+        }
+
         /// <summary>
         /// Move the carousel backward by SlidesPerMove slides.
         /// </summary>
@@ -168,7 +161,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("previousSlide", Id!);
         }
 
-        public void PreviousSlide() => _ = PreviousSlideAsync();
+        public void PreviousSlide()
+        {
+            _ = PreviousSlideAsync();
+        }
 
         /// <summary>
         /// Adds a new slide to the end of the sequence.
@@ -188,9 +184,9 @@ namespace WebAwesomeBlazor.Components
         }
 
         #endregion
-        #region State
-        private DotNetObjectReference<WACarousel> objRef = default!;
-        #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-carousel";
+        #endregion
     }
 }

@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAQRCode : WAComponentBase
+    public partial class WAQRCode : WAComponentBase<WAQRCode>
     {
         #region Parameters
         /// <summary>
@@ -63,14 +63,13 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string ErrorCorrectionString
-        {
-            get
-            {
-                return ErrorCorrection.ToString();
-            }
-        }
+        private string ErrorCorrectionString => ErrorCorrection.ToString();
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-qr-code";
+        #endregion    
+
     }
 
 

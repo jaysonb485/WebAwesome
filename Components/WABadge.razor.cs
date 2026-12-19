@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WABadge : WAComponentBase
+    public partial class WABadge : WAComponentBase<WABadge>
     {
         #region Parameters
         /// <summary>
@@ -67,57 +67,41 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    BadgeVariant.Brand => "brand",
-                    BadgeVariant.Success => "success",
-                    BadgeVariant.Neutral => "neutral",
-                    BadgeVariant.Warning => "warning",
-                    BadgeVariant.Danger => "danger",
-                    _ => "brand"
-                };
-            }
-        }
-        string AppearanceString
+            BadgeVariant.Brand => "brand",
+            BadgeVariant.Success => "success",
+            BadgeVariant.Neutral => "neutral",
+            BadgeVariant.Warning => "warning",
+            BadgeVariant.Danger => "danger",
+            _ => "brand"
+        };
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    BadgeAppearance.Accent => "accent",
-                    BadgeAppearance.AccentOutlined => "accent outlined",
-                    BadgeAppearance.Filled => "filled",
-                    BadgeAppearance.FilledOutlined => "filled-outlined",
-                    BadgeAppearance.Outlined => "outlined",
-                    _ => "accent"
-                    //Plain is not valid for badge
-                };
-            }
-        }
+            BadgeAppearance.Accent => "accent",
+            BadgeAppearance.AccentOutlined => "accent outlined",
+            BadgeAppearance.Filled => "filled",
+            BadgeAppearance.FilledOutlined => "filled-outlined",
+            BadgeAppearance.Outlined => "outlined",
+            _ => "accent"
+            //Plain is not valid for badge
+        };
 
-        string PulseString
+        string PulseString => Pulse switch
         {
-            get
-            {
-                return Pulse switch
-                {
-                    BadgePulse.None => "none",
-                    BadgePulse.Pulse => "pulse",
-                    BadgePulse.Bounce => "bounce",
-                    _ => "none"
-                };
-            }
-        }
+            BadgePulse.None => "none",
+            BadgePulse.Pulse => "pulse",
+            BadgePulse.Bounce => "bounce",
+            _ => "none"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--pulse-color: {PulseColor}", !String.IsNullOrEmpty(PulseColor))
+            ($"--pulse-color: {PulseColor}", !string.IsNullOrEmpty(PulseColor))
         );
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-badge";
+        #endregion
 
     }
 }

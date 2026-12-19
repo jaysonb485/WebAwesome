@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATreeItem : WAComponentBase
+    public partial class WATreeItem : WAComponentBase<WATreeItem>
     {
         #region Parameters
         /// <summary>
@@ -44,11 +39,13 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--show-duration: {ShowDuration}", !String.IsNullOrWhiteSpace(ShowDuration)),
-            ($"--hide-duration: {HideDuration}", !String.IsNullOrWhiteSpace(HideDuration))
+            ($"--show-duration: {ShowDuration}", !string.IsNullOrWhiteSpace(ShowDuration)),
+            ($"--hide-duration: {HideDuration}", !string.IsNullOrWhiteSpace(HideDuration))
             );
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-tree-item";
+        #endregion  
     }
 
 

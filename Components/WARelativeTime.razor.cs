@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARelativeTime : WAComponentBase
+    public partial class WARelativeTime : WAComponentBase<WARelativeTime>
     {
         #region Parameters
         /// <summary>
@@ -39,28 +34,19 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string DateTimeISOString
+        string DateTimeISOString => DateTimeValue == null ? string.Empty : DateTimeValue.Value.ToString("o", CultureInfo.InvariantCulture);
+        string FormatString => Format switch
         {
-            get
-            {
-
-                return DateTimeValue == null ? String.Empty : DateTimeValue.Value.ToString("o", CultureInfo.InvariantCulture);
-            }
-        }
-        string FormatString
-        {
-            get
-            {
-                return Format switch
-                {
-                    RelativeTimeFormat.Long => "long",
-                    RelativeTimeFormat.Narrow => "narrow",
-                    RelativeTimeFormat.Short => "short",
-                    _ => "long"
-                };
-            }
-        }
+            RelativeTimeFormat.Long => "long",
+            RelativeTimeFormat.Narrow => "narrow",
+            RelativeTimeFormat.Short => "short",
+            _ => "long"
+        };
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-relative-time";
+        #endregion    
 
     }
 

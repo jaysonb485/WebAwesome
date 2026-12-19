@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WALightbox : WAComponentBase
+    public partial class WALightbox : WAComponentBase<WALightbox>
     {
         #region Parameters
         /// <summary>
@@ -148,35 +148,10 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Element!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -244,9 +219,7 @@ namespace WebAwesomeBlazor.Components
         }
 
         #endregion
-        #region State
-        private DotNetObjectReference<WALightbox> objRef = default!;
-        #endregion
+
 
         #region Event Handlers
         [JSInvokable]
@@ -286,6 +259,9 @@ namespace WebAwesomeBlazor.Components
             await Hidden.InvokeAsync();
         }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-lightbox";
+        #endregion    
 
     }
 }

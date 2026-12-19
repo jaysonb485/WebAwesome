@@ -3,7 +3,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Extended
 {
-    public partial class AutoCompleteInput<TValue> : WAComponentBase
+    public partial class AutoCompleteInput<TValue> : WAComponentBase<Extended.AutoCompleteInput<TValue>>
     {
         #region Parameters
         [Parameter]
@@ -68,6 +68,11 @@ namespace WebAwesomeBlazor.Extended
                 Initialised = true;
             }
 
+        }
+
+        protected override async Task OnInitializedAsync()
+        {
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
         }
         #endregion
 
@@ -221,25 +226,31 @@ namespace WebAwesomeBlazor.Extended
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", SearchInputBox.Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
-
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         public async Task SetValueAsync(TValue value)
         {
             var text = @GetPropertyName((TValue)(object)value!);
 
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", SearchInputBox.Id!, text!);
             await ValueChanged.InvokeAsync(value);
             await InvokeAsync(StateHasChanged);
         }
 
-        public void SetValue(TValue value) => _ = SetValueAsync(value);
+        public void SetValue(TValue value)
+        {
+            _ = SetValueAsync(value);
+        }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-popup";
+        #endregion  
 
     }
 

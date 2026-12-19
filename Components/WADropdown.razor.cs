@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADropdown : WAComponentBase
+    public partial class WADropdown : WAComponentBase<WADropdown>
     {
         #region Parameters
         [Parameter]
@@ -81,105 +81,58 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string PlacementString
+        string PlacementString => PanelPlacement switch
         {
-            get
-            {
-                return PanelPlacement switch
-                {
-                    DropdownPlacement.Top => "top",
-                    DropdownPlacement.TopStart => "top-start",
-                    DropdownPlacement.TopEnd => "top-end",
-                    DropdownPlacement.Bottom => "bottom",
-                    DropdownPlacement.BottomStart => "bottom-start",
-                    DropdownPlacement.BottomEnd => "bottom-end",
-                    DropdownPlacement.Right => "right",
-                    DropdownPlacement.RightStart => "right-start",
-                    DropdownPlacement.RightEnd => "right-end",
-                    DropdownPlacement.Left => "left",
-                    DropdownPlacement.LeftStart => "left-start",
-                    DropdownPlacement.LeftEnd => "left-end",
-                    _ => "bottom-start"
-                };
-            }
-        }
+            DropdownPlacement.Top => "top",
+            DropdownPlacement.TopStart => "top-start",
+            DropdownPlacement.TopEnd => "top-end",
+            DropdownPlacement.Bottom => "bottom",
+            DropdownPlacement.BottomStart => "bottom-start",
+            DropdownPlacement.BottomEnd => "bottom-end",
+            DropdownPlacement.Right => "right",
+            DropdownPlacement.RightStart => "right-start",
+            DropdownPlacement.RightEnd => "right-end",
+            DropdownPlacement.Left => "left",
+            DropdownPlacement.LeftStart => "left-start",
+            DropdownPlacement.LeftEnd => "left-end",
+            _ => "bottom-start"
+        };
 
-        string TriggerButtonAppearanceString
+        string TriggerButtonAppearanceString => TriggerButtonAppearance switch
         {
-            get
-            {
-                return TriggerButtonAppearance switch
-                {
-                    ButtonAppearance.Accent => "accent",
-                    ButtonAppearance.Filled => "filled",
-                    ButtonAppearance.FilledOutlined => "filled-outlined",
-                    ButtonAppearance.Outlined => "outlined",
-                    ButtonAppearance.Plain => "plain",
-                    _ => "accent"
-                };
-            }
-        }
+            ButtonAppearance.Accent => "accent",
+            ButtonAppearance.Filled => "filled",
+            ButtonAppearance.FilledOutlined => "filled-outlined",
+            ButtonAppearance.Outlined => "outlined",
+            ButtonAppearance.Plain => "plain",
+            _ => "accent"
+        };
 
 
-        string TriggerButtonVariantString
+        string TriggerButtonVariantString => TriggerButtonVariant switch
         {
-            get
-            {
-                return TriggerButtonVariant switch
-                {
-                    ButtonVariant.Brand => "brand",
-                    ButtonVariant.Success => "success",
-                    ButtonVariant.Neutral => "neutral",
-                    ButtonVariant.Warning => "warning",
-                    ButtonVariant.Danger => "danger",
-                    ButtonVariant.Inherit => "inherit",
-                    _ => "inherit"
-                };
-            }
-        }
+            ButtonVariant.Brand => "brand",
+            ButtonVariant.Success => "success",
+            ButtonVariant.Neutral => "neutral",
+            ButtonVariant.Warning => "warning",
+            ButtonVariant.Danger => "danger",
+            ButtonVariant.Inherit => "inherit",
+            _ => "inherit"
+        };
         #endregion
 
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
 
-            }
-
-        }
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WADropdown> objRef = default!;
-        #endregion
 
         #region Event handlers
         [JSInvokable]
@@ -189,5 +142,9 @@ namespace WebAwesomeBlazor.Components
                 await ItemSelected.InvokeAsync(itemValue);
         }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-dropdown";
+        #endregion        
     }
 }

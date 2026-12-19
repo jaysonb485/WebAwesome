@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATimeInput<TValue> : WAComponentBase
+    public partial class WATimeInput<TValue> : WAComponentBase<WATimeInput<TValue>>
     {
         #region Parameters
 
@@ -167,101 +167,59 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    InputAppearance.Filled => "filled",
-                    InputAppearance.Outlined => "outlined",
-                    InputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            InputAppearance.Filled => "filled",
+            InputAppearance.Outlined => "outlined",
+            InputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
 
-        string PopupPlacementString
+        string PopupPlacementString => PopupPlacement switch
         {
-            get
-            {
-                return PopupPlacement switch
-                {
-                    TimeInputPlacement.BottomStart => "bottom-start",
-                    TimeInputPlacement.BottomEnd => "bottom-end",
-                    TimeInputPlacement.TopStart => "top-start",
-                    TimeInputPlacement.TopEnd => "top-end",
-                    TimeInputPlacement.Top => "top",
-                    TimeInputPlacement.Bottom => "bottom",
-                    TimeInputPlacement.Right => "right",
-                    TimeInputPlacement.RightStart => "right-start",
-                    TimeInputPlacement.RightEnd => "right-end",
-                    TimeInputPlacement.Left => "left",
-                    TimeInputPlacement.LeftStart => "left-start",
-                    TimeInputPlacement.LeftEnd => "left-end",
-                    _ => "bottom-start"
-                };
-            }
-        }
+            TimeInputPlacement.BottomStart => "bottom-start",
+            TimeInputPlacement.BottomEnd => "bottom-end",
+            TimeInputPlacement.TopStart => "top-start",
+            TimeInputPlacement.TopEnd => "top-end",
+            TimeInputPlacement.Top => "top",
+            TimeInputPlacement.Bottom => "bottom",
+            TimeInputPlacement.Right => "right",
+            TimeInputPlacement.RightStart => "right-start",
+            TimeInputPlacement.RightEnd => "right-end",
+            TimeInputPlacement.Left => "left",
+            TimeInputPlacement.LeftStart => "left-start",
+            TimeInputPlacement.LeftEnd => "left-end",
+            _ => "bottom-start"
+        };
 
-        string HourFormatString
+        string HourFormatString => HourFormat switch
         {
-            get
-            {
-                return HourFormat switch
-                {
-                    TimeInputHourFormat.Auto => "auto",
-                    TimeInputHourFormat.Twelve => "12",
-                    TimeInputHourFormat.TwentyFour => "24",
-                    _ => "auto"
-                };
-            }
-        }
+            TimeInputHourFormat.Auto => "auto",
+            TimeInputHourFormat.Twelve => "12",
+            TimeInputHourFormat.TwentyFour => "24",
+            _ => "auto"
+        };
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-
-            if (firstRender)
-            {
-
-
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-
-                await SetValueAsync(oldValue, Value);
-
-                //await ValueChanged.InvokeAsync(Value);
-            }
-
-            await base.OnAfterRenderAsync(firstRender);
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
             if (!(typeof(TValue) == typeof(TimeOnly)
                   || typeof(TValue) == typeof(TimeOnly?)
                   || typeof(TValue) == typeof(DateTime)
@@ -269,9 +227,6 @@ namespace WebAwesomeBlazor.Components
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
 
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -291,24 +246,6 @@ namespace WebAwesomeBlazor.Components
 
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
         #region Event Handlers
@@ -370,7 +307,6 @@ namespace WebAwesomeBlazor.Components
         private TValue? oldValue;
 
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WATimeInput<TValue>> objRef = default!;
         #endregion
 
         #region Private Methods
@@ -423,7 +359,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue is null || oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -478,22 +413,25 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         public async Task ShowPickerAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("datetimeInputShowPicker", Id!);
         }
         public async Task HidePickerAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("datetimeInputHidePicker", Id!);
         }
+        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-time-input";
         #endregion
     }
 

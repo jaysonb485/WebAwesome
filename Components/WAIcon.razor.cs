@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAIcon : WAComponentBase
+    public partial class WAIcon : WAComponentBase<WAIcon>
     {
         #region Parameters
         /// <summary>
@@ -110,10 +110,10 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--primary-color: {PrimaryColor}", !String.IsNullOrEmpty(PrimaryColor)),
-            ($"--secondary-color: {SecondaryColor}", !String.IsNullOrEmpty(SecondaryColor)),
-            ($"--primary-opacity: {PrimaryOpacity}", !String.IsNullOrEmpty(PrimaryOpacity)),
-            ($"--secondary-opacity: {SecondaryOpacity}", !String.IsNullOrEmpty(SecondaryOpacity))
+            ($"--primary-color: {PrimaryColor}", !string.IsNullOrEmpty(PrimaryColor)),
+            ($"--secondary-color: {SecondaryColor}", !string.IsNullOrEmpty(SecondaryColor)),
+            ($"--primary-opacity: {PrimaryOpacity}", !string.IsNullOrEmpty(PrimaryOpacity)),
+            ($"--secondary-opacity: {SecondaryOpacity}", !string.IsNullOrEmpty(SecondaryOpacity))
         );
         #endregion
 
@@ -236,6 +236,11 @@ namespace WebAwesomeBlazor.Components
             return AdditionalAttributesWithIcon;
         }
         #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-icon";
+        #endregion        
 
     }
 

@@ -1,0 +1,31 @@
+﻿@using Microsoft.Extensions.Options
+
+@inject IOptions<WebAwesomeOptions> options
+
+<!-- default theme + autoloader -->
+<link rel="stylesheet" href="@($"{baseURL}/styles/themes/default.css")" />
+<script type="module" src="@($"{baseURL}/webawesome.loader.js")" @attributes="@WALoaderAttributes" crossorigin="anonymous"></script>
+
+<!-- utility classes ("CSS Utilities") -->
+<link rel="stylesheet" href="@($"{baseURL}/styles/utilities.css")"" />
+
+<!-- CSS reset ("Native Styles") -->
+<link rel="stylesheet" href="@($"{baseURL}/styles/native.css")" />
+
+@code {
+    string? version { get; set; }
+    Dictionary<string, object> WALoaderAttributes { get; set; } = [];
+    string? baseURL { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        version = options.Value.WebAwesomeVersion;
+        baseURL = string.IsNullOrWhiteSpace(options.Value.WebAwesomeKitCode) ? $"https://ka-f.webawesome.com/webawesome@{options.Value.WebAwesomeVersion}" : $"https://ka-p.webawesome.com/kit/{options.Value.WebAwesomeKitCode}/webawesome@{options.Value.WebAwesomeVersion}";
+
+        if (!string.IsNullOrWhiteSpace(options.Value.FontAwesomeProKitCode)) WALoaderAttributes.Add("data-fa-kit-code", options.Value.FontAwesomeProKitCode);
+        if (!string.IsNullOrWhiteSpace(options.Value.FontAwesomeFamily)) WALoaderAttributes.Add("data-fa-family", options.Value.FontAwesomeFamily);
+        if (!string.IsNullOrWhiteSpace(options.Value.FontAwesomeVariant)) WALoaderAttributes.Add("data-fa-variant", options.Value.FontAwesomeVariant);
+
+        
+    }
+}

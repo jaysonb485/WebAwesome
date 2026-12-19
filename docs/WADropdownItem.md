@@ -11,9 +11,9 @@
 ```
 
 ### Description
-Represents an individual item within a dropdown menu, supporting standard items, checkboxes, and submenus.
+<a href="https://webawesome.com/docs/components/dropdown">WebAwesome docs</a>
 
-[Web Awesome docs](https://webawesome.com/docs/component)
+[Web Awesome docs](https://webawesome.com/docs/dropdown-item)
 
 ### Properties
 | Property | Type   | Default | Description                              |

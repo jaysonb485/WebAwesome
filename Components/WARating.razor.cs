@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARating : WAComponentBase
+    public partial class WARating : WAComponentBase<WARating>
     {
         #region Parameters
         /// <summary>
@@ -70,67 +70,32 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    RatingSize.XSmall => "xs",
-                    RatingSize.Small => "s",
-                    RatingSize.Medium => "m",
-                    RatingSize.Large => "l",
-                    RatingSize.XLarge => "xl",
-                    RatingSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            RatingSize.XSmall => "xs",
+            RatingSize.Small => "s",
+            RatingSize.Medium => "m",
+            RatingSize.Large => "l",
+            RatingSize.XLarge => "xl",
+            RatingSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--symbol-color:{SymbolColor}", !String.IsNullOrEmpty(SymbolColor)),
-            ($"--symbol-color-active:{SymbolColorActive}", !String.IsNullOrEmpty(SymbolColorActive)),
-            ($"--symbol-spacing:{SymbolSpacing}", !String.IsNullOrEmpty(SymbolSpacing))
+            ($"--symbol-color:{SymbolColor}", !string.IsNullOrEmpty(SymbolColor)),
+            ($"--symbol-color-active:{SymbolColorActive}", !string.IsNullOrEmpty(SymbolColorActive)),
+            ($"--symbol-spacing:{SymbolSpacing}", !string.IsNullOrEmpty(SymbolSpacing))
             );
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
 
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
 
-            AdditionalAttributes ??= new Dictionary<string, object>();
             if (ValueExpression != null)
             {
                 try
@@ -159,10 +124,12 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WARating> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-rating";
+        #endregion    
 
     }
 

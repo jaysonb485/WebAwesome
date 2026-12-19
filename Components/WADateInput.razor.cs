@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADateInput<TValue> : WAComponentBase
+    public partial class WADateInput<TValue> : WAComponentBase<WADateInput<TValue>>
     {
         #region Parameters
 
@@ -339,35 +339,23 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnComponentDefined()
         {
 
-            if (firstRender)
+            if (SelectionMode == DatePickerSelectionMode.Single)
             {
-
-
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-
-                if (SelectionMode == DatePickerSelectionMode.Single)
-                {
-                    await SetValueAsync(oldValue, Value);
-                }
-                else
-                {
-                    await SetValueRangeAsync(oldValueRange, ValueRange);
-                }
-
-                //await ValueChanged.InvokeAsync(Value);
+                await SetValueAsync(oldValue, Value);
             }
-
-            await base.OnAfterRenderAsync(firstRender);
-
+            else
+            {
+                await SetValueRangeAsync(oldValueRange, ValueRange);
+            }
         }
 
         protected override async Task OnInitializedAsync()
         {
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (!(typeof(TValue) == typeof(DateOnly)
                   || typeof(TValue) == typeof(DateOnly?)
@@ -376,9 +364,6 @@ namespace WebAwesomeBlazor.Components
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
 
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -413,24 +398,6 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
         #region Event Handlers
@@ -527,7 +494,6 @@ namespace WebAwesomeBlazor.Components
         private DateRange<TValue>? oldValueRange;
 
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WADateInput<TValue>> objRef = default!;
         #endregion
 
         #region Private Methods
@@ -579,7 +545,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue is null || oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -603,7 +568,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValueRange is null || oldValueRange!.Equals(ValueRange))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -658,7 +622,6 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
@@ -669,15 +632,19 @@ namespace WebAwesomeBlazor.Components
 
         public async Task ShowPickerAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("datetimeInputShowPicker", Id!);
         }
         public async Task HidePickerAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("datetimeInputHidePicker", Id!);
         }
         #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-date-input";
+        #endregion
+
     }
 
 }

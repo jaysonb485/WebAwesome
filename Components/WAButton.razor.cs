@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAButton : WAComponentBase
+    public partial class WAButton : WAComponentBase<WAButton>
     {
         #region Parameters
         /// <summary>
@@ -89,70 +89,46 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    ButtonVariant.Brand => "brand",
-                    ButtonVariant.Success => "success",
-                    ButtonVariant.Neutral => "neutral",
-                    ButtonVariant.Warning => "warning",
-                    ButtonVariant.Danger => "danger",
-                    ButtonVariant.Inherit => "inherit",
-                    _ => "inherit"
-                };
-            }
-        }
+            ButtonVariant.Brand => "brand",
+            ButtonVariant.Success => "success",
+            ButtonVariant.Neutral => "neutral",
+            ButtonVariant.Warning => "warning",
+            ButtonVariant.Danger => "danger",
+            ButtonVariant.Inherit => "inherit",
+            _ => "inherit"
+        };
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    ButtonAppearance.Accent => "accent",
-                    ButtonAppearance.Filled => "filled",
-                    ButtonAppearance.Outlined => "outlined",
-                    ButtonAppearance.FilledOutlined => "filled-outlined",
-                    ButtonAppearance.Plain => "plain",
-                    _ => "accent"
-                };
-            }
-        }
+            ButtonAppearance.Accent => "accent",
+            ButtonAppearance.Filled => "filled",
+            ButtonAppearance.Outlined => "outlined",
+            ButtonAppearance.FilledOutlined => "filled-outlined",
+            ButtonAppearance.Plain => "plain",
+            _ => "accent"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    ButtonSize.XSmall => "xs",
-                    ButtonSize.Small => "s",
-                    ButtonSize.Medium => "m",
-                    ButtonSize.Large => "l",
-                    ButtonSize.XLarge => "xl",
-                    ButtonSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            ButtonSize.XSmall => "xs",
+            ButtonSize.Small => "s",
+            ButtonSize.Medium => "m",
+            ButtonSize.Large => "l",
+            ButtonSize.XLarge => "xl",
+            ButtonSize.Inherit => "inherit",
+            _ => "m"
+        };
 
 
-        string ButtonTypeString
+        string ButtonTypeString => Type switch
         {
-            get
-            {
-                return Type switch
-                {
-                    ButtonType.Button => "button",
-                    ButtonType.Submit => "submit",
-                    ButtonType.Reset => "reset",
-                    _ => "button"
-                };
-            }
-        }
+            ButtonType.Button => "button",
+            ButtonType.Submit => "submit",
+            ButtonType.Reset => "reset",
+            _ => "button"
+        };
         #endregion
 
         #region Public Methods
@@ -160,7 +136,10 @@ namespace WebAwesomeBlazor.Components
         /// Turn off or on the loading indicator.
         /// </summary>
         /// <param name="LoadingState">Set to true to show the loading indicator.</param>
-        public void SetLoading(bool LoadingState) => _ = SetLoadingAsync(LoadingState);
+        public void SetLoading(bool LoadingState)
+        {
+            _ = SetLoadingAsync(LoadingState);
+        }
 
         /// <summary>
         /// Turn off or on the loading indicator.
@@ -171,6 +150,9 @@ namespace WebAwesomeBlazor.Components
             Loading = LoadingState;
             await InvokeAsync(StateHasChanged);
         }
+        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-button";
         #endregion
 
 

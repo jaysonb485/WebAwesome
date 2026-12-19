@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADrawer : WAComponentBase
+    public partial class WADrawer : WAComponentBase<WADrawer>
     {
         #region Parameters
 
@@ -78,41 +78,29 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        bool WithHeader
+        bool WithHeader => !string.IsNullOrEmpty(Title) || (HeaderActions != null);
+
+        bool WithFooter => DrawerFooter != null;
+
+
+
+
+
+        string PlacementString => Placement switch
         {
-            get
-            {
-                return !String.IsNullOrEmpty(Title) || (HeaderActions != null);
-            }
-        }
-
-        bool WithFooter { get { return DrawerFooter != null; } }
-
-
-
-
-
-        string PlacementString
-        {
-            get
-            {
-                return Placement switch
-                {
-                    DrawerPlacement.Top => "top",
-                    DrawerPlacement.End => "end",
-                    DrawerPlacement.Start => "start",
-                    DrawerPlacement.Bottom => "bottom",
-                    _ => "end"
-                };
-            }
-        }
+            DrawerPlacement.Top => "top",
+            DrawerPlacement.End => "end",
+            DrawerPlacement.Start => "start",
+            DrawerPlacement.Bottom => "bottom",
+            _ => "end"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--size:{PreferredSize}", !String.IsNullOrEmpty(PreferredSize)),
-            ($"--spacing:{Spacing}", !String.IsNullOrEmpty(Spacing)),
-            ($"--show-duration:{ShowDuration}", !String.IsNullOrEmpty(ShowDuration)),
-            ($"--hide-duration:{HideDuration}", !String.IsNullOrEmpty(HideDuration)),
-            ($"--backdrop-filter:{BackdropFilter}", !String.IsNullOrEmpty(BackdropFilter)));
+            ($"--size:{PreferredSize}", !string.IsNullOrEmpty(PreferredSize)),
+            ($"--spacing:{Spacing}", !string.IsNullOrEmpty(Spacing)),
+            ($"--show-duration:{ShowDuration}", !string.IsNullOrEmpty(ShowDuration)),
+            ($"--hide-duration:{HideDuration}", !string.IsNullOrEmpty(HideDuration)),
+            ($"--backdrop-filter:{BackdropFilter}", !string.IsNullOrEmpty(BackdropFilter)));
 
         #endregion
 
@@ -129,42 +117,16 @@ namespace WebAwesomeBlazor.Components
 
         #region Lifecycle
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
 
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
             await base.OnInitializedAsync();
         }
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
+
         #endregion
 
         #region State
-        private DotNetObjectReference<WADrawer> objRef = default!;
-
         private bool IsVisible { get; set; } = false;
 
         #endregion
@@ -179,7 +141,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("change", Id!, false);
         }
 
-        public void Hide() => _ = HideAsync();
+        public void Hide()
+        {
+            _ = HideAsync();
+        }
 
         /// <summary>
         /// Shows the drawer.
@@ -191,10 +156,16 @@ namespace WebAwesomeBlazor.Components
 
         }
 
-        public void Show() => _ = ShowAsync();
-
+        public void Show()
+        {
+            _ = ShowAsync();
+        }
 
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-drawer";
+        #endregion        
 
     }
 }

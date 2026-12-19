@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAInclude : WAComponentBase
+    public partial class WAInclude : WAComponentBase<WAInclude>
     {
         #region Parameters
         /// <summary>
@@ -35,66 +35,33 @@ namespace WebAwesomeBlazor.Components
         [Parameter]
         public EventCallback<string> LoadError { get; set; }
 
+        /// <summary>
+        /// Set to include the whole file regardless of the hash.
+        /// </summary>
+        [Parameter]
+        public bool WithoutFragment { get; set; } = false;
+
         #endregion
 
         #region Computed  Properties
-        private string IncludeModeString
+        private string IncludeModeString => Mode switch
         {
-            get
-            {
-                return Mode switch
-                {
-                    IncludeMode.CORS => "cors",
-                    IncludeMode.NoCORS => "no-cors",
-                    IncludeMode.SameOrigin => "same-origin",
-                    _ => "cors"
-                };
-            }
-        }
+            IncludeMode.CORS => "cors",
+            IncludeMode.NoCORS => "no-cors",
+            IncludeMode.SameOrigin => "same-origin",
+            _ => "cors"
+        };
         #endregion
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAInclude> objRef = default!;
-        #endregion
+
 
         #region Private Methods
         [JSInvokable]
@@ -111,6 +78,10 @@ namespace WebAwesomeBlazor.Components
                 await LoadError.InvokeAsync(HttpErrorCode.ToString());
         }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-include";
+        #endregion        
     }
 
 }

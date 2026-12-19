@@ -1,17 +1,6 @@
-﻿export function initialize(elementId, dotnetHelper, setValue, server) {
-    const element = document.getElementById(elementId);
+﻿export function initialize(element, dotnetHelper) {
+
     if (!element) return null;
-
-    if (setValue !== undefined && setValue !== null) {
-        element.value = setValue;
-    }
-
-    if (server) {
-        element.dataSource = async ({ query, signal }) => {
-            const responseJson = await dotnetHelper.invokeMethodAsync('HandleDataRequest', query);
-            return responseJson;
-        }
-    }
 
     // Capture handlers so they can be removed later
     const onClear = () => {
@@ -35,6 +24,24 @@
         }
     };
 }
+
+export function setup(element, dotnetHelper, setValue, server) {
+
+    if (!element) return null;
+
+    if (setValue !== undefined && setValue !== null) {
+        element.value = setValue;
+    }
+
+    if (server) {
+        element.dataSource = async ({ query, signal }) => {
+            const responseJson = await dotnetHelper.invokeMethodAsync('HandleDataRequest', query);
+            return responseJson;
+        }
+    }
+
+}
+
 
 
 export function setValue(elementId, value) {

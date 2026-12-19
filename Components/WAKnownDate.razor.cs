@@ -8,7 +8,7 @@ namespace WebAwesomeBlazor.Components
 {
 
 
-    public partial class WAKnownDate<TValue> : WAComponentBase
+    public partial class WAKnownDate<TValue> : WAComponentBase<WAKnownDate<TValue>>
     {
         #region Parameters
 
@@ -103,59 +103,36 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    InputAppearance.Filled => "filled",
-                    InputAppearance.Outlined => "outlined",
-                    InputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            InputAppearance.Filled => "filled",
+            InputAppearance.Outlined => "outlined",
+            InputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
 
-            if (firstRender)
-            {
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-
-            }
-
-            await base.OnAfterRenderAsync(firstRender);
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
+            InitJS = true;
+
             if (!(typeof(TValue) == typeof(DateOnly)
                   || typeof(TValue) == typeof(DateOnly?)
                   || typeof(TValue) == typeof(DateTime)
@@ -163,9 +140,6 @@ namespace WebAwesomeBlazor.Components
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
 
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -184,24 +158,7 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
 
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
         #region Event Handlers
@@ -238,7 +195,6 @@ namespace WebAwesomeBlazor.Components
         private TValue? oldValue;
 
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WAKnownDate<TValue>> objRef = default!;
         #endregion
 
         #region Private Methods
@@ -279,7 +235,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue is null || !oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -332,12 +287,18 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-known-date";
+        #endregion    
+
     }
 
 }

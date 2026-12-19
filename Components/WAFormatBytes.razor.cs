@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAFormatBytes : WAComponentBase
+    public partial class WAFormatBytes : WAComponentBase<WAFormatBytes>
     {
         #region Parameters
         /// <summary>
@@ -35,32 +30,25 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed Properties
-        private string UnitString
+        private string UnitString => Unit switch
         {
-            get
-            {
-                return Unit switch
-                {
-                    FormatBytesUnit.Byte => "byte",
-                    FormatBytesUnit.Bit => "bit",
-                    _ => "byte"
-                };
-            }
-        }
+            FormatBytesUnit.Byte => "byte",
+            FormatBytesUnit.Bit => "bit",
+            _ => "byte"
+        };
 
-        private string DisplayString
+        private string DisplayString => Display switch
         {
-            get
-            {
-                return Display switch
-                {
-                    FormatBytesDisplay.Short => "short",
-                    FormatBytesDisplay.Long => "long",
-                    FormatBytesDisplay.Narrow => "narrow",
-                    _ => "short"
-                };
-            }
-        }
+            FormatBytesDisplay.Short => "short",
+            FormatBytesDisplay.Long => "long",
+            FormatBytesDisplay.Narrow => "narrow",
+            _ => "short"
+        };
         #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-format-bytes";
+        #endregion        
     }
 }

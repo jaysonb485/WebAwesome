@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAPopover : WAComponentBase
+    public partial class WAPopover : WAComponentBase<WAPopover>
     {
         #region Parameters
         /// <summary>
@@ -44,63 +44,30 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string PlacementString
+        string PlacementString => Placement switch
         {
-            get
-            {
-                return Placement switch
-                {
-                    PopoverPlacement.Top => "top",
-                    PopoverPlacement.TopStart => "top-start",
-                    PopoverPlacement.TopEnd => "top-end",
-                    PopoverPlacement.Bottom => "bottom",
-                    PopoverPlacement.BottomStart => "bottom-start",
-                    PopoverPlacement.BottomEnd => "bottom-end",
-                    PopoverPlacement.Right => "right",
-                    PopoverPlacement.RightStart => "right-start",
-                    PopoverPlacement.RightEnd => "right-end",
-                    PopoverPlacement.Left => "left",
-                    PopoverPlacement.LeftStart => "left-start",
-                    PopoverPlacement.LeftEnd => "left-end",
-                    _ => "top"
-                };
-            }
-        }
+            PopoverPlacement.Top => "top",
+            PopoverPlacement.TopStart => "top-start",
+            PopoverPlacement.TopEnd => "top-end",
+            PopoverPlacement.Bottom => "bottom",
+            PopoverPlacement.BottomStart => "bottom-start",
+            PopoverPlacement.BottomEnd => "bottom-end",
+            PopoverPlacement.Right => "right",
+            PopoverPlacement.RightStart => "right-start",
+            PopoverPlacement.RightEnd => "right-end",
+            PopoverPlacement.Left => "left",
+            PopoverPlacement.LeftStart => "left-start",
+            PopoverPlacement.LeftEnd => "left-end",
+            _ => "top"
+        };
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
 
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
 
@@ -124,13 +91,6 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAPopover> objRef = default!;
-        #endregion
-
-
-
-
         #region Private Methods
 
         #endregion
@@ -145,7 +105,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("show", Id!);
         }
 
-        public void ShowPopover() => _ = ShowPopoverAsync();
+        public void ShowPopover()
+        {
+            _ = ShowPopoverAsync();
+        }
 
         /// <summary>
         /// Hides the popover
@@ -156,7 +119,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("hide", Id!);
         }
 
-        public void HidePopover() => _ = HidePopoverAsync();
+        public void HidePopover()
+        {
+            _ = HidePopoverAsync();
+        }
 
         /// <summary>
         /// Toggles the popover
@@ -174,9 +140,15 @@ namespace WebAwesomeBlazor.Components
 
         }
 
-        public void TogglePopover() => _ = TogglePopoverAsync();
+        public void TogglePopover()
+        {
+            _ = TogglePopoverAsync();
+        }
 
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-popover";
+        #endregion    
 
 
     }

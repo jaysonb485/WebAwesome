@@ -4,7 +4,7 @@
 @using System.Globalization
 
 @typeparam TValue
-@inherits WAComponentBase
+@inherits WAComponentBase<WAKnownDate<TValue>>
 
 <wa-known-date @ref="@Element"
                id="@Id"

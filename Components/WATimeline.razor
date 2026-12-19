@@ -1,0 +1,14 @@
+﻿@inherits WAComponentBase<WATimeline>
+<wa-timeline @ref="@Element"
+         id="@Id"
+         @attributes="@AdditionalAttributes"
+         style="@StyleNames"
+         class="@ClassNames"
+         slot="@Slot"
+         label="@Label"
+        marker-alignment="@(MarkerAlignment.GetDescription())"
+        marker-placement="@(MarkerPlacement.GetDescription())"
+        orientation="@(Orientation.GetDescription())">
+    @ChildContent
+</wa-timeline>
+

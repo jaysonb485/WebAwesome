@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace WebAwesomeBlazor.Components 
+namespace WebAwesomeBlazor.Components
 {
-    public partial class WAAvatar : WAComponentBase
+    public partial class WAAvatar : WAComponentBase<WAAvatar>
     {
         #region Parameters
 
@@ -29,7 +24,7 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         [Parameter]
         public string? ImageSource { get; set; }
-        
+
         /// <summary>
         /// Set the name to use as initials if an image is not provided.
         /// The initials will use first letter of first name and last name (if provided).
@@ -64,13 +59,13 @@ namespace WebAwesomeBlazor.Components
         {
             get
             {
-                if (String.IsNullOrEmpty(Name)) return String.Empty;
-                if (!String.IsNullOrEmpty(IconName) || Icon is not null) return String.Empty;
+                if (string.IsNullOrEmpty(Name)) return string.Empty;
+                if (!string.IsNullOrEmpty(IconName) || Icon is not null) return string.Empty;
 
                 string[] names = Name.Split(" ");
-                if (names.Length == 0) return String.Empty;
+                if (names.Length == 0) return string.Empty;
                 if (names.Length == 1) return names[0].First().ToString();
-                return (names[0].First().ToString() + names.Last().First().ToString());
+                return names[0].First().ToString() + names.Last().First().ToString();
             }
         }
 
@@ -83,31 +78,22 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        string Loading
-        {
-            get
-            {
-                return LazyLoading ? "lazy" : "eager";
-            }
-        }
+        string Loading => LazyLoading ? "lazy" : "eager";
 
-        string ShapeString
+        string ShapeString => Shape switch
         {
-            get
-            {
-                return Shape switch
-                {
-                    AvatarShape.Circle => "circle",
-                    AvatarShape.Square => "square",
-                    AvatarShape.Rounded => "rounded",
-                    _ => "circle"
-                };
-            }
-        }
+            AvatarShape.Circle => "circle",
+            AvatarShape.Square => "square",
+            AvatarShape.Rounded => "rounded",
+            _ => "circle"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--size: {Size}", !String.IsNullOrEmpty(Size))
+            ($"--size: {Size}", !string.IsNullOrEmpty(Size))
         );
+        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-avatar";
         #endregion
 
     }

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Components;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WALightboxItem : WAComponentBase
+    public partial class WALightboxItem : WAComponentBase<WALightboxItem>
     {
         #region Parameters
         /// <summary>
@@ -63,5 +63,10 @@ namespace WebAwesomeBlazor.Components
         [Parameter]
         public int? Width { get; set; }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-lightbox-item";
+        #endregion    
+
     }
 }

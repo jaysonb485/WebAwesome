@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAButtonGroup : WAComponentBase
+    public partial class WAButtonGroup : WAComponentBase<WAButtonGroup>
     {
         #region Parameters
 
@@ -30,29 +25,20 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    ButtonGroupVariant.Brand => "brand",
-                    ButtonGroupVariant.Success => "success",
-                    ButtonGroupVariant.Neutral => "neutral",
-                    ButtonGroupVariant.Warning => "warning",
-                    ButtonGroupVariant.Danger => "danger",
-                    ButtonGroupVariant.Inherit => "inherit",
-                    _ => "inherit"
-                };
-            }
-        }
-        string OrientationString
-        {
-            get
-            {
-                return (Orientation == ButtonGroupOrientation.Horizontal) ? "horizontal" : "vertical";
-            }
-        }
+            ButtonGroupVariant.Brand => "brand",
+            ButtonGroupVariant.Success => "success",
+            ButtonGroupVariant.Neutral => "neutral",
+            ButtonGroupVariant.Warning => "warning",
+            ButtonGroupVariant.Danger => "danger",
+            ButtonGroupVariant.Inherit => "inherit",
+            _ => "inherit"
+        };
+        string OrientationString => (Orientation == ButtonGroupOrientation.Horizontal) ? "horizontal" : "vertical";
+        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-button-group";
         #endregion
 
 

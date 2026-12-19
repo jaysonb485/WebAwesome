@@ -1,0 +1,10 @@
+﻿@inherits WAComponentBase<WAAmbiance>
+
+<wa-ambiance @ref="@Element"
+             id="@Id"
+             @attributes="@AdditionalAttributes"
+             style="@StyleNames"
+             class="@ClassNames" 
+             recolor="@(RecolorBrand ? "brand" : "")">
+    @ChildContent
+</wa-ambiance>
