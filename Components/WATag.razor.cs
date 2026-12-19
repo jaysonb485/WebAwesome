@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATag : WAComponentBase
+    public partial class WATag : WAComponentBase<WATag>
     {
         #region Parameters
         /// <summary>
@@ -54,52 +54,34 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    TagVariant.Brand => "brand",
-                    TagVariant.Success => "success",
-                    TagVariant.Neutral => "neutral",
-                    TagVariant.Warning => "warning",
-                    TagVariant.Danger => "danger",
-                    _ => "neutral"
-                };
-            }
-        }
-        string AppearanceString
+            TagVariant.Brand => "brand",
+            TagVariant.Success => "success",
+            TagVariant.Neutral => "neutral",
+            TagVariant.Warning => "warning",
+            TagVariant.Danger => "danger",
+            _ => "neutral"
+        };
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    TagAppearance.Accent => "accent",
-                    TagAppearance.Filled => "filled",
-                    TagAppearance.FilledOutlined => "filled-outlined",
-                    TagAppearance.Outlined => "outlined",
-                    _ => "filled-outlined"
-                };
-            }
-        }
+            TagAppearance.Accent => "accent",
+            TagAppearance.Filled => "filled",
+            TagAppearance.FilledOutlined => "filled-outlined",
+            TagAppearance.Outlined => "outlined",
+            _ => "filled-outlined"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    TagSize.XSmall => "xs",
-                    TagSize.Small => "s",
-                    TagSize.Medium => "m",
-                    TagSize.Large => "l",
-                    TagSize.XLarge => "xl",
-                    TagSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            TagSize.XSmall => "xs",
+            TagSize.Small => "s",
+            TagSize.Medium => "m",
+            TagSize.Large => "l",
+            TagSize.XLarge => "xl",
+            TagSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         protected override string? ClassNames => BuildClassNames(Class,
             ("wa-tag-removeable", Removable));
@@ -107,38 +89,10 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -176,15 +130,17 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         public async Task RemoveAsync()
         {
-            await SafeInvokeVoidAsync("removeTag", Id!, objRef);
+            await SafeInvokeVoidAsync("removeTag", Id!, ObjRef!);
         }
 
-        public void Remove() => _ = RemoveAsync();
+        public void Remove()
+        {
+            _ = RemoveAsync();
+        }
         #endregion
-
-        #region State
-        private DotNetObjectReference<WATag> objRef = default!;
-        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-tag";
+        #endregion    
 
 
 

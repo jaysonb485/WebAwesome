@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATabPanel : WAComponentBase
+    public partial class WATabPanel : WAComponentBase<WATabPanel>
     {
         #region Parameters
         [Parameter]
@@ -62,11 +57,13 @@ namespace WebAwesomeBlazor.Components
 
         #region State
         private string? PanelStyleNames => BuildStyleNames(PanelStyle,
-         ($"--padding: {PanelPadding}", !String.IsNullOrEmpty(PanelPadding))
+         ($"--padding: {PanelPadding}", !string.IsNullOrEmpty(PanelPadding))
         );
         private string? PanelClassNames => BuildClassNames(PanelClass);
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-tab-panel";
+        #endregion    
     }
 
 

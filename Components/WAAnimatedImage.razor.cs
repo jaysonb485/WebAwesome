@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAAnimatedImage : WAComponentBase
+    public partial class WAAnimatedImage : WAComponentBase<WAAnimatedImage>
     {
         #region Parameters
         /// <summary>
@@ -61,51 +61,25 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string StyleNames => BuildStyleNames(Style,
-            ($"--control-box-size: {ControlBoxSize}", !String.IsNullOrEmpty(ControlBoxSize)),
-            ($"--icon-size: {IconSize}", !String.IsNullOrEmpty(IconSize))
+            ($"--control-box-size: {ControlBoxSize}", !string.IsNullOrEmpty(ControlBoxSize)),
+            ($"--icon-size: {IconSize}", !string.IsNullOrEmpty(IconSize))
         );
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
 
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
+
 
         #endregion
 
         #region State
         private bool IsPlaying { get; set; } = false;
-        private DotNetObjectReference<WAAnimatedImage> objRef = default!;
 
         #endregion
 
@@ -119,7 +93,10 @@ namespace WebAwesomeBlazor.Components
             await InvokeAsync(StateHasChanged);
         }
 
-        public void TogglePlay() => _ = TogglePlayAsync();
+        public void TogglePlay()
+        {
+            _ = TogglePlayAsync();
+        }
 
         public async Task PlayAsync()
         {
@@ -127,7 +104,10 @@ namespace WebAwesomeBlazor.Components
             await InvokeAsync(StateHasChanged);
         }
 
-        public void Play() => _ = PlayAsync();
+        public void Play()
+        {
+            _ = PlayAsync();
+        }
 
         public async Task PauseAsync()
         {
@@ -135,7 +115,10 @@ namespace WebAwesomeBlazor.Components
             await InvokeAsync(StateHasChanged);
         }
 
-        public void Pause() => _ = PauseAsync();
+        public void Pause()
+        {
+            _ = PauseAsync();
+        }
         #endregion
 
         #region Event Handlers
@@ -149,9 +132,14 @@ namespace WebAwesomeBlazor.Components
         [JSInvokable]
         public async Task HandleImageLoaded()
         {
+            Console.WriteLine("Image loaded");
             if (ImageLoaded.HasDelegate)
                 await ImageLoaded.InvokeAsync();
         }
+        #endregion
+
+        #region Private Properties
+        protected override string? WAComponent => "wa-animated-image";
         #endregion
 
     }

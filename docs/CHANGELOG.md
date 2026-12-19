@@ -1,5 +1,16 @@
 ﻿# Changelog
 
+## Version 1.16.0
+- New components:
+	- [WATimeline](/docs/WATimeline.md)
+	- [WAAmbiance](/docs/WAAmbiance.md)
+- Drastic improvement to the base component class in the library that allows for JS methods to be called in `OnAfterRenderAsync` - previously the timing of this event meant that sometimes it would fail if the component `OnAfterRenderAsync` hasn't run first.
+- Added new initialisation options and `<WebAwesomeAssets>` tag to streamline version updates, and config FontAwesome defaults from `Program.cs`. See [Readme](/) for details.
+- Added slots to [WACombobox](/docs/WACombobox.md) for custom messsages: `Empty`, `NoResults`, `Loading`, and `Error`.
+- Added `WithoutFragment` parameter to [WAInclude](/docs/WAInclude.md) to include the whole fetched file and ignore the hash in src.
+- Fix for Input components when no `ValueExpression` is provided, to avoid exceptions when used in forms without validation.
+- Fix for occassional initialisation delay with [WADataGrid](/docs/WADataGrid.md)
+- 
 ## Version 1.15.2
 - Fixed missing " on [WADateInput](/docs/WADateInput.md) causing validation issues.. Was intended as 1.14.1 - but some reason never got merged... 🤔
 

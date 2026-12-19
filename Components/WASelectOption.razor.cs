@@ -1,19 +1,14 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASelectOption : WAComponentBase
+    public partial class WASelectOption : WAComponentBase<WASelectOption>
     {
         #region Parameters
         /// <summary>
         /// The option's value. When selected, the containing form control will receive this value. The value must be unique from other options in the same group. Values may not contain spaces, as spaces are used as delimiters when listing multiple values.
         /// </summary>
-        [Parameter,EditorRequired]
+        [Parameter, EditorRequired]
         public string? Value { get; set; }
 
         /// <summary>
@@ -49,7 +44,9 @@ namespace WebAwesomeBlazor.Components
         public Icon? EndIcon { get; set; }
 
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-option";
+        #endregion    
     }
 
 

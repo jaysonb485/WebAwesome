@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAInput : WAComponentBase
+    public partial class WAInput : WAComponentBase<WAInput>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -165,155 +165,92 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string InputTypeString
+        string InputTypeString => Type switch
         {
-            get
-            {
-                return Type switch
-                {
-                    InputType.Date => "date",
-                    InputType.DateTimeLocal => "datetime-local",
-                    InputType.Time => "time",
-                    InputType.Telephone => "tel",
-                    InputType.Number => "number",
-                    InputType.Text => "text",
-                    InputType.Url => "url",
-                    InputType.Email => "email",
-                    InputType.Search => "search",
-                    InputType.Password => "password",
-                    _ => "text"
-                };
-            }
-        }
-        string AppearanceString
+            InputType.Date => "date",
+            InputType.DateTimeLocal => "datetime-local",
+            InputType.Time => "time",
+            InputType.Telephone => "tel",
+            InputType.Number => "number",
+            InputType.Text => "text",
+            InputType.Url => "url",
+            InputType.Email => "email",
+            InputType.Search => "search",
+            InputType.Password => "password",
+            _ => "text"
+        };
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    InputAppearance.Filled => "filled",
-                    InputAppearance.Outlined => "outlined",
-                    InputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            InputAppearance.Filled => "filled",
+            InputAppearance.Outlined => "outlined",
+            InputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
 
-        string AutoCapitaliseString
+        string AutoCapitaliseString => AutoCapitalize switch
         {
-            get
-            {
-                return AutoCapitalize switch
-                {
-                    InputAutoCapitalize.Off => "off",
-                    InputAutoCapitalize.None => "none",
-                    InputAutoCapitalize.On => "on",
-                    InputAutoCapitalize.Sentences => "sentences",
-                    InputAutoCapitalize.Words => "words",
-                    InputAutoCapitalize.Characters => "characters",
-                    _ => ""
-                };
-            }
-        }
+            InputAutoCapitalize.Off => "off",
+            InputAutoCapitalize.None => "none",
+            InputAutoCapitalize.On => "on",
+            InputAutoCapitalize.Sentences => "sentences",
+            InputAutoCapitalize.Words => "words",
+            InputAutoCapitalize.Characters => "characters",
+            _ => ""
+        };
 
-        string EnterKeyHintString
+        string EnterKeyHintString => EnterKeyHint switch
         {
-            get
-            {
-                return EnterKeyHint switch
-                {
-                    InputEnterKeyHint.Next => "next",
-                    InputEnterKeyHint.Done => "done",
-                    InputEnterKeyHint.Enter => "enter",
-                    InputEnterKeyHint.Go => "go",
-                    InputEnterKeyHint.Previous => "previous",
-                    InputEnterKeyHint.Search => "search",
-                    InputEnterKeyHint.Send => "send",
-                    null => "",
-                    _ => "",
-                };
-            }
-        }
+            InputEnterKeyHint.Next => "next",
+            InputEnterKeyHint.Done => "done",
+            InputEnterKeyHint.Enter => "enter",
+            InputEnterKeyHint.Go => "go",
+            InputEnterKeyHint.Previous => "previous",
+            InputEnterKeyHint.Search => "search",
+            InputEnterKeyHint.Send => "send",
+            null => "",
+            _ => "",
+        };
 
-        string InputModeString
+        string InputModeString => InputMode switch
         {
-            get
-            {
-                return InputMode switch
-                {
-                    InputInputMode.None => "none",
-                    InputInputMode.Text => "text",
-                    InputInputMode.Decimal => "decimal",
-                    InputInputMode.Numeric => "numeric",
-                    InputInputMode.Telephone => "tel",
-                    InputInputMode.Search => "search",
-                    InputInputMode.Email => "email",
-                    InputInputMode.Url => "url",
-                    _ => "text"
-                };
-            }
-        }
+            InputInputMode.None => "none",
+            InputInputMode.Text => "text",
+            InputInputMode.Decimal => "decimal",
+            InputInputMode.Numeric => "numeric",
+            InputInputMode.Telephone => "tel",
+            InputInputMode.Search => "search",
+            InputInputMode.Email => "email",
+            InputInputMode.Url => "url",
+            _ => "text"
+        };
         #endregion
 
         #region Lifecycle
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool FirstRender)
-        {
-            if (FirstRender)
-            {
-                //await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value);
 
-            }
-        }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -321,8 +258,6 @@ namespace WebAwesomeBlazor.Components
             {
                 previousValue = Value ?? string.Empty;
 
-                // Run your JS update logic here
-                //await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, Value!);
             }
         }
@@ -358,7 +293,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WAInput> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         private string previousValue = string.Empty;
         #endregion
@@ -374,23 +308,32 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetValueAsync(string value)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", Id!, value);
             await ValueChanged.InvokeAsync(value);
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(string value) => _ = SetValueAsync(value);
+        public void SetValue(string value)
+        {
+            _ = SetValueAsync(value);
+        }
 
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-input";
+        #endregion        
 
     }
 

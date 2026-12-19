@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATabGroup : WAComponentBase
+    public partial class WATabGroup : WAComponentBase<WATabGroup>
     {
         #region Parameters
         /// <summary>
@@ -47,25 +47,19 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string TabPlacementString
+        string TabPlacementString => TabPlacement switch
         {
-            get
-            {
-                return TabPlacement switch
-                {
-                    TabGroupTabPlacement.Top => "top",
-                    TabGroupTabPlacement.Bottom => "bottom",
-                    TabGroupTabPlacement.Start => "start",
-                    TabGroupTabPlacement.End => "end",
-                    _ => "top"
-                };
-            }
-        }
+            TabGroupTabPlacement.Top => "top",
+            TabGroupTabPlacement.Bottom => "bottom",
+            TabGroupTabPlacement.Start => "start",
+            TabGroupTabPlacement.End => "end",
+            _ => "top"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-     ($"--indicator-color: {IndicatorColor}", !String.IsNullOrEmpty(IndicatorColor)),
-     ($"--track-color: {TrackColor}", !String.IsNullOrEmpty(TrackColor)),
-     ($"--track-width: {TrackWidth}", !String.IsNullOrEmpty(TrackWidth))
+     ($"--indicator-color: {IndicatorColor}", !string.IsNullOrEmpty(IndicatorColor)),
+     ($"--track-color: {TrackColor}", !string.IsNullOrEmpty(TrackColor)),
+     ($"--track-width: {TrackWidth}", !string.IsNullOrEmpty(TrackWidth))
     );
         #endregion
 
@@ -80,45 +74,17 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle Methods
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
 
         #endregion
-        #region state
-        private DotNetObjectReference<WATabGroup> objRef = default!;
-        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-tab-group";
+        #endregion    
     }
 
 

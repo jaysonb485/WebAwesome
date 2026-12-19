@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAStep : WAComponentBase
+    public partial class WAStep : WAComponentBase<WAStep>
     {
         #region Parameters
         /// <summary>
@@ -70,38 +70,28 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string AttentionString
+        private string AttentionString => Attention switch
         {
-            get
-            {
-                return Attention switch
-                {
-                    StepAttention.None => "none",
-                    StepAttention.Pulse => "pulse",
-                    StepAttention.Bounce => "bounce",
-                    _ => "none"
-                };
-            }
-        }
+            StepAttention.None => "none",
+            StepAttention.Pulse => "pulse",
+            StepAttention.Bounce => "bounce",
+            _ => "none"
+        };
 
-        private string VariantString
+        private string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    StepVariant.Brand => "brand",
-                    StepVariant.Neutral => "neutral",
-                    StepVariant.Danger => "danger",
-                    StepVariant.Success => "success",
-                    StepVariant.Warning => "warning",
-                    _ => "brand"
-                };
-            }
-        }
+            StepVariant.Brand => "brand",
+            StepVariant.Neutral => "neutral",
+            StepVariant.Danger => "danger",
+            StepVariant.Success => "success",
+            StepVariant.Warning => "warning",
+            _ => "brand"
+        };
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-step";
+        #endregion    
 
     }
 

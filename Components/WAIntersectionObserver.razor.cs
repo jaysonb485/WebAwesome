@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAIntersectionObserver : WAComponentBase
+    public partial class WAIntersectionObserver : WAComponentBase<WAIntersectionObserver>
     {
         #region Parameters
         /// <summary>
@@ -64,37 +64,10 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
 
@@ -116,13 +89,16 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WAIntersectionObserver> objRef = default!;
 
 #pragma warning disable CS0618 // Type or member is obsolete
         private EventCallback IntersectingCallback => Intersecting.HasDelegate ? Intersecting : OnIntersecting;
         private EventCallback LeavingCallback => Leaving.HasDelegate ? Leaving : OnLeaving;
 #pragma warning restore CS0618 // Type or member is obsolete
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-intersection-observer";
+        #endregion    
+
 
     }
 

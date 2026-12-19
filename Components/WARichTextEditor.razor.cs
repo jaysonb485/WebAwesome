@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARichTextEditor : WAComponentBase
+    public partial class WARichTextEditor : WAComponentBase<WARichTextEditor>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -202,48 +202,16 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool FirstRender)
-        {
-            if (FirstRender)
-            {
-                //await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value);
-
-            }
-
-
-
-        }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -321,7 +289,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WARichTextEditor> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         private string previousValue = string.Empty;
 
@@ -381,7 +348,7 @@ namespace WebAwesomeBlazor.Components
 
 
             suggestions.Add(suggestion);
-            await SafeInvokeVoidAsync("addSuggestion", Element, objRef, suggestion);
+            await SafeInvokeVoidAsync("addSuggestion", Element, ObjRef!, suggestion);
 
         }
         /// <summary>
@@ -492,6 +459,9 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-rich-text-editor";
+        #endregion    
     }
 
 

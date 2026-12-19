@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WABreadcrumbItem : WAComponentBase
+    public partial class WABreadcrumbItem : WAComponentBase<WABreadcrumbItem>
     {
         #region Parameters
 
@@ -61,6 +61,7 @@ namespace WebAwesomeBlazor.Components
 #pragma warning disable CS0618 // Type or member is obsolete
         private EventCallback<MouseEventArgs?> ClickedEventCallback => Clicked.HasDelegate ? Clicked : OnClick;
 #pragma warning restore CS0618 // Type or member is obsolete
+        protected override string? WAComponent => "wa-breadcrumb-item";
         #endregion
 
     }

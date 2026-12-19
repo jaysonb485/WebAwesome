@@ -1,4 +1,5 @@
-﻿@inherits WAComponentBase
+﻿@inherits WAComponentBase<WACarouselItem>
+
 <wa-carousel-item @ref="@Element"
                   id="@Id"
                   @attributes="@AdditionalAttributes"
@@ -8,3 +9,10 @@
     @ChildContent
 </wa-carousel-item>
 
+@code
+{
+    #region Private properties
+    protected override string? WAComponent => "wa-carousel-item";
+    #endregion
+
+}

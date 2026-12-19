@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASlider : WAComponentBase
+    public partial class WASlider : WAComponentBase<WASlider>
     {
         #region Parameters
         [Parameter]
@@ -101,59 +101,32 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    SliderSize.XSmall => "xs",
-                    SliderSize.Small => "s",
-                    SliderSize.Medium => "m",
-                    SliderSize.Large => "l",
-                    SliderSize.XLarge => "xl",
-                    SliderSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
-        string TooltipPlacementString
+            SliderSize.XSmall => "xs",
+            SliderSize.Small => "s",
+            SliderSize.Medium => "m",
+            SliderSize.Large => "l",
+            SliderSize.XLarge => "xl",
+            SliderSize.Inherit => "inherit",
+            _ => "m"
+        };
+        string TooltipPlacementString => TooltipPlacement switch
         {
-            get
-            {
-                return TooltipPlacement switch
-                {
-                    SliderTooltipPlacement.Top => "top",
-                    SliderTooltipPlacement.Bottom => "bottom",
-                    _ => "top"
-                };
-            }
-        }
-        string OrientationString
+            SliderTooltipPlacement.Top => "top",
+            SliderTooltipPlacement.Bottom => "bottom",
+            _ => "top"
+        };
+        string OrientationString => Orientation switch
         {
-            get
-            {
-                return Orientation switch
-                {
-                    SliderOrientation.Horizontal => "horizontal",
-                    SliderOrientation.Vertical => "vertical",
-                    _ => "horizontal"
-                };
-            }
-        }
+            SliderOrientation.Horizontal => "horizontal",
+            SliderOrientation.Vertical => "vertical",
+            _ => "horizontal"
+        };
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -166,31 +139,10 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
 
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
@@ -210,11 +162,13 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WASlider> objRef = default!;
+
         private FieldIdentifier fieldIdentifier = default!;
         private int? previousValue = null;
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-slider";
+        #endregion    
 
     }
 

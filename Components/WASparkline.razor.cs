@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASparkline : WAComponentBase
+    public partial class WASparkline : WAComponentBase<WASparkline>
     {
         #region Parameters
         /// <summary>
@@ -58,59 +58,43 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    SparklineAppearance.Line => "line",
-                    SparklineAppearance.Solid => "solid",
-                    SparklineAppearance.Gradient => "gradient",
-                    _ => "solid"
-                };
-            }
-        }
+            SparklineAppearance.Line => "line",
+            SparklineAppearance.Solid => "solid",
+            SparklineAppearance.Gradient => "gradient",
+            _ => "solid"
+        };
 
-        string CurveString
+        string CurveString => Curve switch
         {
-            get
-            {
-                return Curve switch
-                {
-                    SparklineCurve.Linear => "linear",
-                    SparklineCurve.Step => "step",
-                    SparklineCurve.Natural => "natural",
-                    _ => "linear"
-                };
-            }
-        }
+            SparklineCurve.Linear => "linear",
+            SparklineCurve.Step => "step",
+            SparklineCurve.Natural => "natural",
+            _ => "linear"
+        };
 
-        string TrendString
+        string TrendString => Trend switch
         {
-            get
-            {
-                return Trend switch
-                {
-                    SparklineTrend.Positive => "positive",
-                    SparklineTrend.Negative => "negative",
-                    SparklineTrend.Neutral => "neutral",
-                    _ => ""
-                };
-            }
-        }
+            SparklineTrend.Positive => "positive",
+            SparklineTrend.Negative => "negative",
+            SparklineTrend.Neutral => "neutral",
+            _ => ""
+        };
 
         string DataString => string.Join(" ", Data);
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--fill-color: {FillColor}", !String.IsNullOrEmpty(FillColor)),
-            ($"--line-color: {LineColor}", !String.IsNullOrEmpty(LineColor)),
-            ($"--line-width: {LineWidth}", !String.IsNullOrEmpty(LineWidth))
+            ($"--fill-color: {FillColor}", !string.IsNullOrEmpty(FillColor)),
+            ($"--line-color: {LineColor}", !string.IsNullOrEmpty(LineColor)),
+            ($"--line-width: {LineWidth}", !string.IsNullOrEmpty(LineWidth))
             );
 
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-sparkline";
+        #endregion    
     }
 
 

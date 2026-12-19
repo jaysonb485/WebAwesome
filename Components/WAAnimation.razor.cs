@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAAnimation : WAComponentBase
+    public partial class WAAnimation : WAComponentBase<WAAnimation>
     {
         #region Parameters
         /// <summary>
@@ -71,18 +71,19 @@ namespace WebAwesomeBlazor.Components
         /// The offset at which to start the animation, usually between 0 (start) and 1 (end).
         /// </summary>
         [Parameter]
-        public Decimal? IterationStart { get; set; }
+        public decimal? IterationStart { get; set; }
 
         /// <summary>
         /// Sets the animation's playback rate. The default is 1, which plays the animation at a normal speed. Setting this to 2, for example, will double the animation's speed. A negative value can be used to reverse the animation. This value can be changed without causing the animation to restart.
         /// </summary>
         [Parameter]
-        public Decimal? PlaybackRate { get; set; }
+        public decimal? PlaybackRate { get; set; }
 
         #endregion
 
         #region State
         private bool Play { get; set; } = false;
+        protected override string? WAComponent => "wa-animation";
         #endregion
 
         #region Computed Properties
@@ -90,30 +91,18 @@ namespace WebAwesomeBlazor.Components
         /// <summary>
         /// Provides the string representation of the AnimationDirection enum to set the direction attribute.
         /// </summary>
-        string DirectionString
+        string DirectionString => Direction switch
         {
-            get
-            {
-                return Direction switch
-                {
-                    AnimationDirection.Normal => "normal",
-                    AnimationDirection.Reverse => "reverse",
-                    AnimationDirection.Alternate => "alternate",
-                    AnimationDirection.AlternateReverse => "alternate-reverse",
-                    _ => "normal"
-                };
-            }
-        }
+            AnimationDirection.Normal => "normal",
+            AnimationDirection.Reverse => "reverse",
+            AnimationDirection.Alternate => "alternate",
+            AnimationDirection.AlternateReverse => "alternate-reverse",
+            _ => "normal"
+        };
         /// <summary>
         /// Indicates whether the animation is currently playing.
         /// </summary>
-        public bool IsPlaying
-        {
-            get
-            {
-                return Play;
-            }
-        }
+        public bool IsPlaying => Play;
 
         string IterationStartString
         {
@@ -140,20 +129,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-                if (AutoStart)
-                {
-                    Play = true;
-                    StateHasChanged();
-                }
-            }
-        }
 
         protected override async ValueTask DisposeAsyncCore(bool disposing)
         {
@@ -167,13 +142,12 @@ namespace WebAwesomeBlazor.Components
             catch (JSDisconnectedException)
             {
             }
-            objRef?.Dispose();
+            ObjRef?.Dispose();
         }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
 
             await base.OnInitializedAsync();
         }
@@ -201,6 +175,15 @@ namespace WebAwesomeBlazor.Components
             if (AnimationStarted.HasDelegate)
                 await AnimationStarted.InvokeAsync();
         }
+
+        protected override async Task OnComponentDefined()
+        {
+            if (AutoStart)
+            {
+                Play = true;
+                StateHasChanged();
+            }
+        }
         # endregion
 
         #region Public Methods
@@ -214,7 +197,10 @@ namespace WebAwesomeBlazor.Components
             await InvokeAsync(StateHasChanged);
         }
 
-        public void StartAnimation() => _ = StartAnimationAsync();
+        public void StartAnimation()
+        {
+            _ = StartAnimationAsync();
+        }
 
         /// <summary>
         /// Stops the animation
@@ -225,7 +211,10 @@ namespace WebAwesomeBlazor.Components
             await InvokeAsync(StateHasChanged);
         }
 
-        public void StopAnimation() => _ = StopAnimationAsync();
+        public void StopAnimation()
+        {
+            _ = StopAnimationAsync();
+        }
 
         /// <summary>
         /// Clears all keyframe effects caused by this animation and aborts its playback.
@@ -235,7 +224,10 @@ namespace WebAwesomeBlazor.Components
             await JSRuntime.InvokeVoidAsync("window.vengage.animation.cancel", Id);
         }
 
-        public void CancelAnimation() => _ = CancelAnimationAsync();
+        public void CancelAnimation()
+        {
+            _ = CancelAnimationAsync();
+        }
 
         /// <summary>
         /// Sets the playback time to the end of the animation corresponding to the current playback direction.
@@ -243,17 +235,18 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         public async Task FinishAnimationAsync()
         {
-            if(Iterations != null)
+            if (Iterations != null)
                 await JSRuntime.InvokeVoidAsync("window.vengage.animation.finish", Id);
         }
 
-        public void FinishAnimation() => _ = FinishAnimationAsync();
+        public void FinishAnimation()
+        {
+            _ = FinishAnimationAsync();
+        }
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAAnimation> objRef = default!;
-        #endregion
+
 
     }
 }

@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACodeHighlighter : WAComponentBase
+    public partial class WACodeHighlighter : WAComponentBase<WACodeHighlighter>
     {
         #region Parameters
         /// <summary>
@@ -57,48 +57,15 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
 
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Element, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
+            InitJS = true;
 
             await base.OnInitializedAsync();
         }
         #endregion
 
-        #region State
-        private DotNetObjectReference<WACodeHighlighter> objRef = default!;
-        #endregion
 
         #region Event Handlers
         [JSInvokable]
@@ -113,6 +80,11 @@ namespace WebAwesomeBlazor.Components
             await Loaded.InvokeAsync();
         }
 
+        #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-code-highlighter";
         #endregion
 
     }

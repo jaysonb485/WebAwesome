@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARadioGroup<TValue> : WAComponentBase
+    public partial class WARadioGroup<TValue> : WAComponentBase<WARadioGroup<TValue>>
     {
         #region Parameters
         /// <summary>
@@ -53,29 +53,17 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    RadioGroupSize.XSmall => "xs",
-                    RadioGroupSize.Small => "s",
-                    RadioGroupSize.Medium => "m",
-                    RadioGroupSize.Large => "l",
-                    RadioGroupSize.XLarge => "xl",
-                    RadioGroupSize.Inherit => "inherit",
-                    _ => ""
-                };
-            }
-        }
-        string OrientationString
-        {
-            get
-            {
-                return (Orientation == RadioGroupOrientation.Vertical) ? "vertical" : "horizontal";
-            }
-        }
+            RadioGroupSize.XSmall => "xs",
+            RadioGroupSize.Small => "s",
+            RadioGroupSize.Medium => "m",
+            RadioGroupSize.Large => "l",
+            RadioGroupSize.XLarge => "xl",
+            RadioGroupSize.Inherit => "inherit",
+            _ => ""
+        };
+        string OrientationString => (Orientation == RadioGroupOrientation.Vertical) ? "vertical" : "horizontal";
         #endregion
 
         #region Lifecycle
@@ -110,6 +98,10 @@ namespace WebAwesomeBlazor.Components
         #region State
         private FieldIdentifier fieldIdentifier = default!;
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-radio-group";
+        #endregion    
+
 
     }
 

@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASwitch : WAComponentBase
+    public partial class WASwitch : WAComponentBase<WASwitch>
     {
         #region Parameters
         /// <summary>
@@ -58,27 +58,21 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    SwitchSize.XSmall => "xs",
-                    SwitchSize.Small => "s",
-                    SwitchSize.Medium => "m",
-                    SwitchSize.Large => "l",
-                    SwitchSize.XLarge => "xl",
-                    SwitchSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            SwitchSize.XSmall => "xs",
+            SwitchSize.Small => "s",
+            SwitchSize.Medium => "m",
+            SwitchSize.Large => "l",
+            SwitchSize.XLarge => "xl",
+            SwitchSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-             ($"--width: {SwitchWidth}", !String.IsNullOrEmpty(SwitchWidth)),
-             ($"--height: {SwitchHeight}", !String.IsNullOrEmpty(SwitchHeight)),
-             ($"--thumb-size: {ThumbSize}", !String.IsNullOrEmpty(ThumbSize))
+             ($"--width: {SwitchWidth}", !string.IsNullOrEmpty(SwitchWidth)),
+             ($"--height: {SwitchHeight}", !string.IsNullOrEmpty(SwitchHeight)),
+             ($"--thumb-size: {ThumbSize}", !string.IsNullOrEmpty(ThumbSize))
             );
 
         #endregion
@@ -86,7 +80,7 @@ namespace WebAwesomeBlazor.Components
         #region Lifecycle
         protected override void OnInitialized()
         {
-            AdditionalAttributes ??= new Dictionary<string, object>();
+
             if (ValueExpression != null)
             {
                 try
@@ -115,13 +109,9 @@ namespace WebAwesomeBlazor.Components
         private FieldIdentifier fieldIdentifier = default!;
         #endregion
 
-        #region Private Methods
-
-        #endregion
-
-        #region Public Methods
-
-        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-switch";
+        #endregion    
 
 
     }

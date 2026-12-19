@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACombobox : WAComponentBase
+    public partial class WACombobox : WAInputComponentBase<WACombobox>
     {
 
         #region Parameters
@@ -24,7 +24,7 @@ namespace WebAwesomeBlazor.Components
         [Parameter] public Expression<Func<string[]>> ValuesExpression { get; set; } = default!;
 
 
-        [CascadingParameter] private EditContext EditContext { get; set; } = default!;
+
         /// <summary>
         /// The combobox's label. 
         /// </summary>
@@ -199,6 +199,9 @@ namespace WebAwesomeBlazor.Components
         [Parameter]
         public EventCallback<string> OptionCreating { get; set; }
 
+        //[Parameter]
+        //public Func<string, Task<ComboboxOption>>? OptionCreating { get; set; }
+
         /// <summary>
         /// When ServerSideData = true, triggered when the user types in the input field. The developer is expected to provide a list of options in response.
         /// </summary>
@@ -208,121 +211,92 @@ namespace WebAwesomeBlazor.Components
         /// When true, the combobox will request data from the server when the user types in the input field. The DataRequest event will be triggered with the current query string, and the developer is expected to provide a list of options in response.
         /// </summary>
         [Parameter] public bool ServerSideData { get; set; } = false;
+
+        [Parameter]
+        public RenderFragment? NoResultsContent { get; set; }
+        [Parameter]
+        public RenderFragment? LoadingContent { get; set; }
+        [Parameter]
+        public RenderFragment? EmptyContent { get; set; }
+        [Parameter]
+        public RenderFragment? ErrorContent { get; set; }
         #endregion
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-    ($"--show-duration: {ShowDuration}", !String.IsNullOrEmpty(ShowDuration)),
-    ($"--hide-duration: {HideDuration}", !String.IsNullOrEmpty(HideDuration))
+    ($"--show-duration: {ShowDuration}", !string.IsNullOrEmpty(ShowDuration)),
+    ($"--hide-duration: {HideDuration}", !string.IsNullOrEmpty(HideDuration))
 );
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    ComboboxSize.XSmall => "xs",
-                    ComboboxSize.Small => "s",
-                    ComboboxSize.Medium => "m",
-                    ComboboxSize.Large => "l",
-                    ComboboxSize.XLarge => "xl",
-                    ComboboxSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            ComboboxSize.XSmall => "xs",
+            ComboboxSize.Small => "s",
+            ComboboxSize.Medium => "m",
+            ComboboxSize.Large => "l",
+            ComboboxSize.XLarge => "xl",
+            ComboboxSize.Inherit => "inherit",
+            _ => "m"
+        };
 
-        string PlacementString
+        string PlacementString => Placement switch
         {
-            get
-            {
-                return Placement switch
-                {
-                    ComboboxPlacement.Top => "top",
-                    ComboboxPlacement.Bottom => "bottom",
-                    _ => "bottom"
-                };
-            }
-        }
+            ComboboxPlacement.Top => "top",
+            ComboboxPlacement.Bottom => "bottom",
+            _ => "bottom"
+        };
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    ComboboxAppearance.Filled => "filled",
-                    ComboboxAppearance.Outlined => "outlined",
-                    ComboboxAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            ComboboxAppearance.Filled => "filled",
+            ComboboxAppearance.Outlined => "outlined",
+            ComboboxAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        string AutoCapitaliseString
+        string AutoCapitaliseString => AutoCapitalize switch
         {
-            get
-            {
-                return AutoCapitalize switch
-                {
-                    ComboboxAutoCapitalize.Off => "off",
-                    ComboboxAutoCapitalize.None => "none",
-                    ComboboxAutoCapitalize.On => "on",
-                    ComboboxAutoCapitalize.Sentences => "sentences",
-                    ComboboxAutoCapitalize.Words => "words",
-                    ComboboxAutoCapitalize.Characters => "characters",
-                    _ => ""
-                };
-            }
-        }
+            ComboboxAutoCapitalize.Off => "off",
+            ComboboxAutoCapitalize.None => "none",
+            ComboboxAutoCapitalize.On => "on",
+            ComboboxAutoCapitalize.Sentences => "sentences",
+            ComboboxAutoCapitalize.Words => "words",
+            ComboboxAutoCapitalize.Characters => "characters",
+            _ => ""
+        };
 
-        string EnterKeyHintString
+        string EnterKeyHintString => EnterKeyHint switch
         {
-            get
-            {
-                return EnterKeyHint switch
-                {
-                    ComboboxEnterKeyHint.Next => "next",
-                    ComboboxEnterKeyHint.Done => "done",
-                    ComboboxEnterKeyHint.Enter => "enter",
-                    ComboboxEnterKeyHint.Go => "go",
-                    ComboboxEnterKeyHint.Previous => "previous",
-                    ComboboxEnterKeyHint.Search => "search",
-                    ComboboxEnterKeyHint.Send => "send",
-                    null => "",
-                    _ => "",
-                };
-            }
-        }
+            ComboboxEnterKeyHint.Next => "next",
+            ComboboxEnterKeyHint.Done => "done",
+            ComboboxEnterKeyHint.Enter => "enter",
+            ComboboxEnterKeyHint.Go => "go",
+            ComboboxEnterKeyHint.Previous => "previous",
+            ComboboxEnterKeyHint.Search => "search",
+            ComboboxEnterKeyHint.Send => "send",
+            null => "",
+            _ => "",
+        };
 
-        string InputModeString
+        string InputModeString => InputMode switch
         {
-            get
-            {
-                return InputMode switch
-                {
-                    ComboboxInputMode.None => "none",
-                    ComboboxInputMode.Text => "text",
-                    ComboboxInputMode.Decimal => "decimal",
-                    ComboboxInputMode.Numeric => "numeric",
-                    ComboboxInputMode.Telephone => "tel",
-                    ComboboxInputMode.Search => "search",
-                    ComboboxInputMode.Email => "email",
-                    ComboboxInputMode.Url => "url",
-                    _ => "text"
-                };
-            }
-        }
+            ComboboxInputMode.None => "none",
+            ComboboxInputMode.Text => "text",
+            ComboboxInputMode.Decimal => "decimal",
+            ComboboxInputMode.Numeric => "numeric",
+            ComboboxInputMode.Telephone => "tel",
+            ComboboxInputMode.Search => "search",
+            ComboboxInputMode.Email => "email",
+            ComboboxInputMode.Url => "url",
+            _ => "text"
+        };
         #endregion
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
+            InitJS = true;
 
             if (!Multiselect && ValueExpression != null)
             {
@@ -353,25 +327,6 @@ namespace WebAwesomeBlazor.Components
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (!firstRender) return;
-
-            object? initValue;
-
-            if (Multiselect)
-                initValue = Values;
-            else
-                initValue = Value;
-
-            _instance = await SafeInvokeAsync<IJSObjectReference>(
-                "initialize",
-                Id!,
-                objRef,
-                initValue,
-                ServerSideData
-            );
-        }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -402,25 +357,19 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
+        protected override async Task OnComponentDefined()
         {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
 
+            object? initValue;
 
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
+            if (Multiselect)
+                initValue = Values;
+            else
+                initValue = Value;
 
+            await SafeInvokeAsync<IJSObjectReference>("setup", Element!, ObjRef!, initValue, ServerSideData);
         }
+
         #endregion
 
         #region Event Handlers
@@ -436,18 +385,12 @@ namespace WebAwesomeBlazor.Components
             else
             {
                 var value = e.Value != null ? e.Value!.ConvertTo<string>() : string.Empty;
+                Console.WriteLine($"OnValueChanged called with value: {value}");
                 await ValueChanged.InvokeAsync(value);
             }
 
 
-            try
-            {
-                EditContext?.NotifyFieldChanged(fieldIdentifier);
-            }
-            catch (ArgumentException ex)
-            {
-                Console.Error.WriteLine($"Notify field error: {ex.Message}");
-            }
+            NotifyFieldChanged();
 
         }
 
@@ -462,19 +405,34 @@ namespace WebAwesomeBlazor.Components
             {
                 await ValueChanged.InvokeAsync(string.Empty);
             }
-            EditContext?.NotifyFieldChanged(fieldIdentifier);
+
+            NotifyFieldChanged();
         }
 
         [JSInvokable]
         public async Task HandleOptionCreate(string text)
         {
+            Console.WriteLine($"HandleOptionCreate called with text: {text}");
             if (OptionCreating.HasDelegate)
                 await OptionCreating.InvokeAsync(text);
         }
 
+        //[JSInvokable]
+        //public async Task<ComboboxOption> HandleOptionCreate(string text)
+        //{
+        //    if (OptionCreating != null)
+        //    {
+        //        var option = await OptionCreating.Invoke(text);
+        //        return option;
+        //    }
+
+        //    return new ComboboxOption { Label = text, Value = text };
+        //}
+
         [JSInvokable]
         public async Task<List<ComboboxOption>> HandleDataRequest(string query)
         {
+            Console.WriteLine($"HandleDataRequest called with query: {query}");
             if (DataRequested.HasDelegate)
             {
                 var args = new ComboboxDataRequestEventArgs { Query = query };
@@ -488,8 +446,7 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WACombobox> objRef = default!;
+
         private string previousValue = default!;
         private string[] previousValues = default!;
         #endregion
@@ -509,7 +466,10 @@ namespace WebAwesomeBlazor.Components
         /// <summary>
         /// Shows the dialog.
         /// </summary>
-        public void Show() => _ = ShowAsync();
+        public void Show()
+        {
+            _ = ShowAsync();
+        }
 
         /// <summary>
         /// Shows the dialog.
@@ -523,7 +483,10 @@ namespace WebAwesomeBlazor.Components
         /// <summary>
         /// Hides the dialog.
         /// </summary>
-        public void Hide() => _ = HideAsync();
+        public void Hide()
+        {
+            _ = HideAsync();
+        }
 
         /// <summary>
         /// Hides the dialog.
@@ -534,5 +497,8 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-combobox";
+        #endregion
     }
 }

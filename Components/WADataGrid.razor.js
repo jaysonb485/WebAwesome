@@ -1,9 +1,12 @@
 ﻿
 import { html } from 'https://cdn.jsdelivr.net/npm/lit@3/+esm';
 
+export function initialize(element, dotNetRef) {
+    return;
+}
+
 export async function initEventGrid(gridElement, gridId, rowKeyProperty, dotNetRef, columnsJson, hasRowDetails) {
 
-    await customElements.whenDefined("wa-data-grid");
     await gridElement.updateComplete;
 
     const cacheContainerId = `portal-cache-${gridId}`;
@@ -123,6 +126,7 @@ export async function initEventGrid(gridElement, gridId, rowKeyProperty, dotNetR
         });
 
         // Initial load trigger
+        await customElements.whenDefined('wa-data-grid');
         gridElement.reload();
 
     }
@@ -243,5 +247,6 @@ export function setColumnFilterOptions(gridElement, columnId, filterOptions) {
 }
 
 export function reload(gridElement) {
+    
     gridElement.reload();
 }

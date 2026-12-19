@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAPagination : WAComponentBase
+    public partial class WAPagination : WAComponentBase<WAPagination>
     {
         #region Parameters
 
@@ -141,69 +141,29 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    PaginationAppearance.Outlined => "outlined",
-                    PaginationAppearance.Filled => "filled",
-                    PaginationAppearance.Plain => "plain",
-                    _ => "outlined"
-                };
-            }
-        }
+            PaginationAppearance.Outlined => "outlined",
+            PaginationAppearance.Filled => "filled",
+            PaginationAppearance.Plain => "plain",
+            _ => "outlined"
+        };
 
-        string FormatString
+        string FormatString => Format switch
         {
-            get
-            {
-                return Format switch
-                {
-                    PaginationFormat.Standard => "standard",
-                    PaginationFormat.Compact => "compact",
-                    _ => "standard"
-                };
-            }
-        }
+            PaginationFormat.Standard => "standard",
+            PaginationFormat.Compact => "compact",
+            _ => "standard"
+        };
 
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -228,22 +188,10 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
-        #region Public Methods
-        /// <summary>
-        /// Remove (hide the tag).
-        /// </summary>
-        public async Task ChangePageAsync(int Page)
-        {
-            await SafeInvokeVoidAsync("removeTag", Id!, objRef);
-        }
 
-        public void Remove(int Page) => _ = ChangePageAsync(Page);
-        #endregion
-
-        #region State
-        private DotNetObjectReference<WAPagination> objRef = default!;
-        #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-pagination";
+        #endregion    
 
 
     }

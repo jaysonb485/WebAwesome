@@ -1,14 +1,18 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using System.Diagnostics;
 using System.Reflection;
 
 namespace WebAwesomeBlazor
 {
-    public abstract class WAComponentBase : ComponentBase, IDisposable, IAsyncDisposable
+    public abstract class WAComponentBase<TComponent> : ComponentBase
+        where TComponent : class
     {
         #region Private properties
 
-        const string ModuleVersion = "1.13.0";
+        protected bool InitJS { get; set; } = false;
+        protected abstract string? WAComponent { get; }
+        protected string? ModuleFileName { get; set; } = string.Empty;
 
         #endregion
 
@@ -25,6 +29,8 @@ namespace WebAwesomeBlazor
 
         [Parameter] public string? Style { get; set; }
 
+        [Parameter] public EventCallback ComponentReady { get; set; }
+
         #endregion
 
         #region Dependencies
@@ -37,19 +43,33 @@ namespace WebAwesomeBlazor
         #endregion
 
         #region Lifecycle
-        protected override void OnAfterRender(bool firstRender)
+        protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             // process queued tasks
             //while (queuedTasks.TryDequeue(out var taskToExecute))
             //    await taskToExecute.Invoke();
+            Debug.WriteLine($"ComponentBaSe {GetType().Name} OnAfterRenderAsync. firstrender: {firstRender}");
 
-            IsRenderComplete = true;
+            if (firstRender)
+            {
+
+                //Check for component ready.
+                if (InitJS || ComponentReady.HasDelegate)
+                {
+                    Debug.WriteLine($"ComponentBaSe {GetType().Name} OnAfterRenderAsync initJs {InitJS} ComponentReadyHasDelegate {ComponentReady.HasDelegate}");
+                    var _globalModule = await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"./_content/WebAwesomeBlazor/WAComponentBase.js");
+                    await _globalModule.InvokeVoidAsync("waitComponentReady", ObjRef!, WAComponent);
+                }
+            }
         }
 
         /// <inheritdoc />
-        protected override void OnInitialized()
+        protected override async Task OnInitializedAsync()
         {
+            Debug.WriteLine($"ComponentBaSe {GetType().Name} OnInitialized.");
+            AdditionalAttributes ??= [];
             Id ??= IdUtility.GetNextId();
+            ObjRef ??= DotNetObjectReference.Create((TComponent)(object)this);
         }
 
 
@@ -66,19 +86,22 @@ namespace WebAwesomeBlazor
             }
         }
 
-        protected virtual ValueTask DisposeAsyncCore(bool disposing)
+        protected virtual async ValueTask DisposeAsyncCore(bool disposing)
         {
-            if (!asyncDisposed)
+            if (disposing)
             {
-                if (disposing)
+                try
                 {
-                    // cleanup
+                    if (_instance is not null)
+                        await _instance.InvokeVoidAsync("dispose");
+
                 }
+                catch (JSDisconnectedException)
+                {
+                }
+                ObjRef?.Dispose();
 
-                asyncDisposed = true;
             }
-
-            return ValueTask.CompletedTask;
         }
 
         ~WAComponentBase()
@@ -88,13 +111,14 @@ namespace WebAwesomeBlazor
         #endregion
 
         #region State
-        protected bool IsRenderComplete { get; private set; }
+        private bool InitComplete { get; set; } = false;
         public ElementReference Element { get; set; }
         private bool disposed = false;
-        private bool asyncDisposed = false;
         private IJSObjectReference? _module;
-        private string? _moduleFileName;
         public IJSObjectReference? _instance;
+
+        protected DotNetObjectReference<TComponent>? ObjRef { get; private set; }
+
 
         #endregion
 
@@ -186,25 +210,56 @@ namespace WebAwesomeBlazor
         #endregion
 
         #region Private Methods
-        protected async Task<IJSObjectReference> LoadModuleAsync(string? moduleFileName = "")
+        protected async Task TryInit()
         {
-            var projectVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0";
-            _moduleFileName ??= string.IsNullOrWhiteSpace(moduleFileName) ? $"./_content/WebAwesomeBlazor/Components/{GetType().Name}.razor.js" : moduleFileName;
+            try
+            {
+                Debug.WriteLine($"ComponentBaSe {GetType().Name} TryInit");
+                await LoadModuleAsync();
+                if (_module is not null) _instance ??= await _module.InvokeAsync<IJSObjectReference>("initialize", Element!, ObjRef!);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Circuit is gone — ignore
+            }
+            catch (ObjectDisposedException)
+            {
+                // JSRuntime disposed — ignore
+            }
 
-            _module ??= await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"{_moduleFileName}?{projectVersion}");
+        }
+
+        protected async Task<IJSObjectReference> LoadModuleAsync()
+        {
+            Debug.WriteLine($"ComponentBaSe {GetType().Name} LoadModule");
+            var projectVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0";
+
+            if (string.IsNullOrWhiteSpace(ModuleFileName)) ModuleFileName = $"./_content/WebAwesomeBlazor/Components/{GetType().Name}.razor.js";
+
+            _module ??= await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"{ModuleFileName}?{projectVersion}");
 
             return _module;
         }
 
+        //protected async Task<IJSObjectReference> LoadModuleAsync(string moduleFileName)
+        //{
+        //    var projectVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0";
+
+        //    var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", $"{moduleFileName}?{projectVersion}");
+
+        //    return module;
+        //}
+
         protected async Task SafeInvokeVoidAsync(string methodName, params object[] args)
         {
-            await LoadModuleAsync();
 
+            await LoadModuleAsync();
             if (_module is not null)
             {
                 try
                 {
-                    await _module.InvokeVoidAsync(methodName, args);
+                    Debug.WriteLine($"ComponentBaSe {GetType().Name} InvokeVoid {methodName}");
+                    await _module!.InvokeVoidAsync(methodName, args);
 
 
                 }
@@ -226,12 +281,12 @@ namespace WebAwesomeBlazor
         protected async Task<T> SafeInvokeAsync<T>(string methodName, params object[] args)
         {
             await LoadModuleAsync();
-
             if (_module is not null)
             {
                 try
                 {
-                    return await _module.InvokeAsync<T>(methodName, args);
+                    Debug.WriteLine($"ComponentBaSe {GetType().Name} Invoke {methodName}");
+                    return await _module!.InvokeAsync<T>(methodName, args);
                 }
                 catch (JSDisconnectedException)
                 {
@@ -252,6 +307,30 @@ namespace WebAwesomeBlazor
         }
         #endregion
 
+        #region Event Handlers
+        [JSInvokable]
+        public async Task HandleComponentDefined()
+        {
+            Debug.WriteLine($"ComponentBaSe {GetType().Name} HandleComponentDefined");
+            if (InitJS && !InitComplete)
+            {
+                Debug.WriteLine($"ComponentBaSe {GetType().Name} HandleComponentDefined TryInit first");
+                await TryInit();
+            }
 
+            InitComplete = true;
+
+            await OnComponentDefined();
+
+            Debug.WriteLine($"ComponentBaSe {GetType().Name} HandleComponentDefined InitComplete. ComponentReady invoked.");
+
+            await ComponentReady.InvokeAsync();
+        }
+
+        protected virtual Task OnComponentDefined()
+        {
+            return Task.CompletedTask;
+        }
+        #endregion
     }
 }

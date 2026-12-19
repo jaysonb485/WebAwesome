@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASpinner : WAComponentBase
+    public partial class WASpinner : WAComponentBase<WASpinner>
     {
         #region Parameters
         /// <summary>
@@ -49,15 +44,17 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string StyleNames => BuildStyleNames(Style,
-    ($"font-size: {Size}", !String.IsNullOrEmpty(Size)),
-    ($"--track-width: {TrackWidth}", !String.IsNullOrEmpty(TrackWidth)),
-    ($"--track-color: {TrackColor}", !String.IsNullOrEmpty(TrackColor)),
-    ($"--indicator-color: {IndicatorColor}", !String.IsNullOrEmpty(IndicatorColor)),
-    ($"--speed: {Speed}", !String.IsNullOrEmpty(Speed))
+    ($"font-size: {Size}", !string.IsNullOrEmpty(Size)),
+    ($"--track-width: {TrackWidth}", !string.IsNullOrEmpty(TrackWidth)),
+    ($"--track-color: {TrackColor}", !string.IsNullOrEmpty(TrackColor)),
+    ($"--indicator-color: {IndicatorColor}", !string.IsNullOrEmpty(IndicatorColor)),
+    ($"--speed: {Speed}", !string.IsNullOrEmpty(Speed))
 );
         #endregion
 
-
+        #region Private properties
+        protected override string? WAComponent => "wa-spinner";
+        #endregion    
     }
 
 

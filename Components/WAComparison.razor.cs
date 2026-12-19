@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAComparison : WAComponentBase
+    public partial class WAComparison : WAComponentBase<WAComparison>
     {
         #region Parameters
         /// <summary>
@@ -57,54 +57,22 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-             ($"--divider-width: {DividerWidth}", !String.IsNullOrEmpty(DividerWidth)),
-             ($"--handle-size: {HandleSize}", !String.IsNullOrEmpty(HandleSize))
+             ($"--divider-width: {DividerWidth}", !string.IsNullOrEmpty(DividerWidth)),
+             ($"--handle-size: {HandleSize}", !string.IsNullOrEmpty(HandleSize))
             );
         #endregion
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
 
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAComparison> objRef = default!;
-        #endregion
 
         #region Private Methods
         [JSInvokable]
@@ -116,6 +84,10 @@ namespace WebAwesomeBlazor.Components
                 await PositionChanged.InvokeAsync(newPosition);
         }
 
+        #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-comparison";
         #endregion
     }
 }

@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WALayoutContent : WAComponentBase
+    public partial class WALayoutContent : WAComponentBase<WALayoutContent>
     {
         #region Parameters
         [Parameter]
@@ -16,32 +11,29 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        new string Slot
+        new string Slot => LayoutSlot switch
         {
-            get
-            {
-                return LayoutSlot switch
-                {
-                    LayoutSlots.Banner => "banner",
-                    LayoutSlots.Header => "header",
-                    LayoutSlots.SubHeader => "subheader",
-                    LayoutSlots.Menu => "menu",
-                    LayoutSlots.NavigationHeader => "navigation-header",
-                    LayoutSlots.Navigation => "navigation",
-                    LayoutSlots.NavigationFooter => "navigation-footer",
-                    LayoutSlots.NavigationToggle => "navigation-toggle",
-                    LayoutSlots.NavigationToggleIcon => "navigation-toggle-icon",
-                    LayoutSlots.MainHeader => "main-header",
-                    LayoutSlots.MainFooter => "main-footer",
-                    LayoutSlots.Aside => "aside",
-                    LayoutSlots.SkipToContent => "skip-to-content",
-                    LayoutSlots.Footer => "footer",
-                    LayoutSlots.MainContent => "",
-                    _ => ""
-                };
-            }
-        }
+            LayoutSlots.Banner => "banner",
+            LayoutSlots.Header => "header",
+            LayoutSlots.SubHeader => "subheader",
+            LayoutSlots.Menu => "menu",
+            LayoutSlots.NavigationHeader => "navigation-header",
+            LayoutSlots.Navigation => "navigation",
+            LayoutSlots.NavigationFooter => "navigation-footer",
+            LayoutSlots.NavigationToggle => "navigation-toggle",
+            LayoutSlots.NavigationToggleIcon => "navigation-toggle-icon",
+            LayoutSlots.MainHeader => "main-header",
+            LayoutSlots.MainFooter => "main-footer",
+            LayoutSlots.Aside => "aside",
+            LayoutSlots.SkipToContent => "skip-to-content",
+            LayoutSlots.Footer => "footer",
+            LayoutSlots.MainContent => "",
+            _ => ""
+        };
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-page";
+        #endregion    
 
     }
 

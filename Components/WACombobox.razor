@@ -1,34 +1,34 @@
-﻿@inherits WAComponentBase
+﻿@inherits WAInputComponentBase<WACombobox>
 
 
 <wa-combobox @ref="@Element"
-           id="@Id"
-           @attributes="@AdditionalAttributes"
-           style="@StyleNames"
-           class="@ClassNames"
-           value="@Value"
-           slot="@Slot"
-           label="@Label"
-           hint="@Hint"
-           name="@Id"
-           size="@SizeString"
-           required="@Required"
-           @onchange="@OnValueChanged"
-           placeholder="@Placeholder"
-           with-clear="@Clearable"
-           appearance="@AppearanceString"
-           pill="@Pill"
-           disabled="@Disabled"
-           placement="@PlacementString"
-           allowCustomValue="@AllowCustomValue"
-           multiple="@Multiselect"
-           maxOptionsVisible="@MaxOptionsVisible"
-           autocapitalize="@AutoCapitaliseString"
-           autocorrect="@(AutoCorrect ? "on" : "off")"
-           enterkeyhint="@EnterKeyHintString"
-           inputmode="@InputModeString"
-           spellcheck="@Spellcheck"
-           allow-create="@AllowCreate">
+             id="@Id"
+             @attributes="@AdditionalAttributes"
+             style="@StyleNames"
+             class="@ClassNames"
+             value="@Value"
+             slot="@Slot"
+             label="@Label"
+             hint="@Hint"
+             name="@Id"
+             size="@SizeString"
+             required="@Required"
+             @onchange="@OnValueChanged"
+             placeholder="@Placeholder"
+             with-clear="@Clearable"
+             appearance="@AppearanceString"
+             pill="@Pill"
+             disabled="@Disabled"
+             placement="@PlacementString"
+             allowCustomValue="@AllowCustomValue"
+             multiple="@Multiselect"
+             maxOptionsVisible="@MaxOptionsVisible"
+             autocapitalize="@AutoCapitaliseString"
+             autocorrect="@(AutoCorrect ? "on" : "off")"
+             enterkeyhint="@EnterKeyHintString"
+             inputmode="@InputModeString"
+             spellcheck="@Spellcheck"
+             allow-create="@AllowCreate">
     @if (StartIcon != null || !String.IsNullOrWhiteSpace(StartIconName))
     {
         <WAIcon Icon="@StartIcon" IconName="@StartIconName" Slot="start" />
@@ -45,6 +45,23 @@
     {
         <WAIcon Icon="@ClearIcon" IconName="@ClearIconName" Slot="clear-icon"></WAIcon>
     }
+    @if (LoadingContent is not null)
+    {
+        <span slot="loading">@LoadingContent</span>
+    }
+    @if (ErrorContent is not null)
+    {
+        <span slot="error">@ErrorContent</span>
+    }
+    @if (NoResultsContent is not null)
+    {
+        <span slot="no-results">@NoResultsContent</span>
+    }
+    @if (EmptyContent is not null)
+    {
+        <span slot="empty">@EmptyContent</span>
+    }
+
     @ChildContent
        
-       </wa-combobox>
+</wa-combobox>

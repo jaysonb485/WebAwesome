@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAAccordionItem : WAComponentBase
+    public partial class WAAccordionItem : WAComponentBase<WAAccordionItem>
     {
         #region Parameters
         /// <summary>
@@ -71,12 +71,19 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--show-duration: {ShowDuration}", !String.IsNullOrWhiteSpace(ShowDuration)),
-            ($"--hide-duration: {HideDuration}", !String.IsNullOrWhiteSpace(HideDuration)),
-            ($"--easing: {Easing}", !String.IsNullOrWhiteSpace(Easing)),
-            ($"--spacing: {Spacing}", !String.IsNullOrWhiteSpace(Spacing)),
-            ($"--wa-accordion-divider-color: {DividerColor}", !String.IsNullOrWhiteSpace(DividerColor))
+            ($"--show-duration: {ShowDuration}", !string.IsNullOrWhiteSpace(ShowDuration)),
+            ($"--hide-duration: {HideDuration}", !string.IsNullOrWhiteSpace(HideDuration)),
+            ($"--easing: {Easing}", !string.IsNullOrWhiteSpace(Easing)),
+            ($"--spacing: {Spacing}", !string.IsNullOrWhiteSpace(Spacing)),
+            ($"--wa-accordion-divider-color: {DividerColor}", !string.IsNullOrWhiteSpace(DividerColor))
             );
+        #endregion
+
+        #region Lifecycle
+        protected override async Task OnInitializedAsync()
+        {
+            InitJS = false;
+        }
         #endregion
 
         #region Public Methods
@@ -85,25 +92,31 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         public async Task CollapseAsync()
         {
-            await SafeInvokeVoidAsync("collapse", Id!);
+            await SafeInvokeVoidAsync("collapse", Element!);
         }
         /// <summary>
         /// Collapses the accordion item with animation.
         /// </summary>
-        public void Collapse() => _ = CollapseAsync();
+        public void Collapse()
+        {
+            _ = CollapseAsync();
+        }
 
         /// <summary>
         /// Expands the accordion item with animation.
         /// </summary>
         public async Task ExpandAsync()
         {
-            await SafeInvokeVoidAsync("expand", Id!);
+            await SafeInvokeVoidAsync("expand", Element!);
         }
 
         /// <summary>
         /// Expands the accordion item with animation.
         /// </summary>
-        public void Expand() => _ = ExpandAsync();
+        public void Expand()
+        {
+            _ = ExpandAsync();
+        }
 
         /// <summary>
         /// Focuses the accordion item's trigger button.
@@ -111,27 +124,36 @@ namespace WebAwesomeBlazor.Components
         /// <param name="focusOptions">The optional focus options.</param>
         public async Task FocusAsync(FocusOptions? focusOptions = null)
         {
-            await SafeInvokeVoidAsync("focus", Id!, focusOptions!);
+            await SafeInvokeVoidAsync("focus", Element!, focusOptions!);
         }
         /// <summary>
         /// Focuses the accordion item's trigger button.
         /// </summary>
         /// <param name="focusOptions">The optional focus options.</param>
-        public void Focus(FocusOptions? focusOptions = null) => _ = FocusAsync(focusOptions);
+        public void Focus(FocusOptions? focusOptions = null)
+        {
+            _ = FocusAsync(focusOptions);
+        }
 
         /// <summary>
         /// Toggles the accordion item's expanded state.
         /// </summary>
         public async Task ToggleAsync()
         {
-            await SafeInvokeVoidAsync("toggle", Id!);
+            await SafeInvokeVoidAsync("toggle", Element!);
         }
         /// <summary>
         /// Toggles the accordion item's expanded state.
         /// </summary>
-        public void Toggle() => _ = ToggleAsync();
+        public void Toggle()
+        {
+            _ = ToggleAsync();
+        }
         #endregion
 
+        #region Private Properties
+        protected override string? WAComponent => "wa-accordion-item";
+        #endregion
     }
 
 

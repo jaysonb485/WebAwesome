@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAOTPInput : WAComponentBase
+    public partial class WAOTPInput : WAComponentBase<WAOTPInput>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -121,108 +121,55 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string AllowedCharactersString
+        string AllowedCharactersString => AllowedCharacters switch
         {
-            get
-            {
-                return AllowedCharacters switch
-                {
-                    OtpAllowedCharacters.Numeric => "numeric",
-                    OtpAllowedCharacters.Alpha => "alpha",
-                    OtpAllowedCharacters.Alphanumeric => "alphanumeric",
-                    _ => "numeric"
-                };
-            }
-        }
+            OtpAllowedCharacters.Numeric => "numeric",
+            OtpAllowedCharacters.Alpha => "alpha",
+            OtpAllowedCharacters.Alphanumeric => "alphanumeric",
+            _ => "numeric"
+        };
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    OtpAppearance.Filled => "filled",
-                    OtpAppearance.Outlined => "outlined",
-                    OtpAppearance.FilledOutlined => "filled-outlined",
-                    OtpAppearance.Contained => "contained",
-                    _ => "outlined"
-                };
-            }
-        }
+            OtpAppearance.Filled => "filled",
+            OtpAppearance.Outlined => "outlined",
+            OtpAppearance.FilledOutlined => "filled-outlined",
+            OtpAppearance.Contained => "contained",
+            _ => "outlined"
+        };
 
-        string CaseTransformationString
+        string CaseTransformationString => CaseTransformation switch
         {
-            get
-            {
-                return CaseTransformation switch
-                {
-                    OtpCaseTransformation.Upper => "upper",
-                    OtpCaseTransformation.Lower => "lower",
-                    OtpCaseTransformation.Preserve => "preserve",
-                    _ => "preserve"
-                };
-            }
-        }
+            OtpCaseTransformation.Upper => "upper",
+            OtpCaseTransformation.Lower => "lower",
+            OtpCaseTransformation.Preserve => "preserve",
+            _ => "preserve"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    OtpSize.XSmall => "xs",
-                    OtpSize.Small => "s",
-                    OtpSize.Medium => "m",
-                    OtpSize.Large => "l",
-                    OtpSize.XLarge => "xl",
-                    _ => "m"
-                };
-            }
-        }
+            OtpSize.XSmall => "xs",
+            OtpSize.Small => "s",
+            OtpSize.Medium => "m",
+            OtpSize.Large => "l",
+            OtpSize.XLarge => "xl",
+            _ => "m"
+        };
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--mask-char: '{MaskCharacter}'", !String.IsNullOrEmpty(MaskCharacter.ToString())));
+            ($"--mask-char: '{MaskCharacter}'", !string.IsNullOrEmpty(MaskCharacter.ToString())));
 
         #endregion
 
         #region Lifecycle
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
 
             base.OnInitialized();
-        }
-
-        protected override async Task OnAfterRenderAsync(bool FirstRender)
-        {
-            if (FirstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value);
-
-            }
         }
 
         protected override async Task OnParametersSetAsync()
@@ -231,7 +178,6 @@ namespace WebAwesomeBlazor.Components
             {
                 previousValue = Value ?? string.Empty;
 
-                // Run your JS update logic here
                 await SafeInvokeVoidAsync("setValue", Id!, Value!);
             }
         }
@@ -255,7 +201,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WAOTPInput> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         private string previousValue = string.Empty;
         #endregion
@@ -276,16 +221,25 @@ namespace WebAwesomeBlazor.Components
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(string value) => _ = SetValueAsync(value);
+        public void SetValue(string value)
+        {
+            _ = SetValueAsync(value);
+        }
 
         public async Task SetFocusAsync()
         {
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-otp-input";
+        #endregion    
 
     }
 

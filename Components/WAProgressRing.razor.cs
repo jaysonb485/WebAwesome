@@ -1,13 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAProgressRing : WAComponentBase
+    public partial class WAProgressRing : WAComponentBase<WAProgressRing>
     {
         #region Parameters
         /// <summary>
@@ -61,13 +56,18 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
         protected override string StyleNames => BuildStyleNames(Style,
-    ($"--size: {Size}", !String.IsNullOrEmpty(Size)),
-    ($"--track-width: {TrackWidth}", !String.IsNullOrEmpty(TrackWidth)),
-    ($"--indicator-width: {IndicatorWidth}", !String.IsNullOrEmpty(IndicatorWidth)),
-    ($"--track-color: {TrackColor}", !String.IsNullOrEmpty(TrackColor)),
-    ($"--indicator-color: {IndicatorColor}", !String.IsNullOrEmpty(IndicatorColor))
+    ($"--size: {Size}", !string.IsNullOrEmpty(Size)),
+    ($"--track-width: {TrackWidth}", !string.IsNullOrEmpty(TrackWidth)),
+    ($"--indicator-width: {IndicatorWidth}", !string.IsNullOrEmpty(IndicatorWidth)),
+    ($"--track-color: {TrackColor}", !string.IsNullOrEmpty(TrackColor)),
+    ($"--indicator-color: {IndicatorColor}", !string.IsNullOrEmpty(IndicatorColor))
 );
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-progress-ring";
+        #endregion    
+
 
 
     }

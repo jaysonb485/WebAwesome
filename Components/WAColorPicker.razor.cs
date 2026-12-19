@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAColorPicker : WAComponentBase
+    public partial class WAColorPicker : WAComponentBase<WAColorPicker>
     {
         #region Parameters
         [Parameter] public Expression<Func<string>> ValueExpression { get; set; } = default!;
@@ -76,66 +76,47 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed Properties
-        string ColorFormatString
+        string ColorFormatString => ColorFormat switch
         {
-            get
-            {
-                return ColorFormat switch
-                {
-                    PickerColorFormat.Hex => "hex",
-                    PickerColorFormat.HSL => "hsl",
-                    PickerColorFormat.RGB => "rgb",
-                    PickerColorFormat.HSV => "hsv",
-                    _ => "hex"
-                };
-            }
-        }
+            PickerColorFormat.Hex => "hex",
+            PickerColorFormat.HSL => "hsl",
+            PickerColorFormat.RGB => "rgb",
+            PickerColorFormat.HSV => "hsv",
+            _ => "hex"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    PickerSize.XSmall => "xs",
-                    PickerSize.Small => "s",
-                    PickerSize.Medium => "m",
-                    PickerSize.Large => "l",
-                    PickerSize.XLarge => "xl",
-                    PickerSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            PickerSize.XSmall => "xs",
+            PickerSize.Small => "s",
+            PickerSize.Medium => "m",
+            PickerSize.Large => "l",
+            PickerSize.XLarge => "xl",
+            PickerSize.Inherit => "inherit",
+            _ => "m"
+        };
 
-        string PlacementString
+        string PlacementString => Placement switch
         {
-            get
-            {
-                return Placement switch
-                {
-                    PickerPlacement.TopStart => "top-start",
-                    PickerPlacement.Top => "top",
-                    PickerPlacement.TopEnd => "top-end",
-                    PickerPlacement.RightStart => "right-start",
-                    PickerPlacement.Right => "right",
-                    PickerPlacement.RightEnd => "right-end",
-                    PickerPlacement.BottomStart => "bottom-start",
-                    PickerPlacement.Bottom => "bottom",
-                    PickerPlacement.BottomEnd => "bottom-end",
-                    PickerPlacement.LeftStart => "left-start",
-                    PickerPlacement.Left => "left",
-                    PickerPlacement.LeftEnd => "left-end",
-                    _ => "bottom-start"
-                };
-            }
-        }
+            PickerPlacement.TopStart => "top-start",
+            PickerPlacement.Top => "top",
+            PickerPlacement.TopEnd => "top-end",
+            PickerPlacement.RightStart => "right-start",
+            PickerPlacement.Right => "right",
+            PickerPlacement.RightEnd => "right-end",
+            PickerPlacement.BottomStart => "bottom-start",
+            PickerPlacement.Bottom => "bottom",
+            PickerPlacement.BottomEnd => "bottom-end",
+            PickerPlacement.LeftStart => "left-start",
+            PickerPlacement.Left => "left",
+            PickerPlacement.LeftEnd => "left-end",
+            _ => "bottom-start"
+        };
         #endregion
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            AdditionalAttributes ??= new Dictionary<string, object>();
 
 
             if (ValueExpression != null)
@@ -186,5 +167,8 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
 
+        #region Private properties
+        protected override string? WAComponent => "wa-color-picker";
+        #endregion
     }
 }

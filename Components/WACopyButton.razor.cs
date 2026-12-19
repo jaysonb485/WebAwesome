@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACopyButton : WAComponentBase
+    public partial class WACopyButton : WAComponentBase<WACopyButton>
     {
         #region Parameters
         /// <summary>
@@ -114,34 +114,22 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string TooltipPlacementString
+        private string TooltipPlacementString => TooltipPlacement switch
         {
-            get
-            {
-                return TooltipPlacement switch
-                {
-                    CopyButtonTooltipPlacement.Top => "top",
-                    CopyButtonTooltipPlacement.Left => "left",
-                    CopyButtonTooltipPlacement.Right => "right",
-                    CopyButtonTooltipPlacement.Bottom => "bottom",
-                    _ => "top"
-                };
-            }
-        }
+            CopyButtonTooltipPlacement.Top => "top",
+            CopyButtonTooltipPlacement.Left => "left",
+            CopyButtonTooltipPlacement.Right => "right",
+            CopyButtonTooltipPlacement.Bottom => "bottom",
+            _ => "top"
+        };
 
-        private string TooltipModeString
+        private string TooltipModeString => TooltipMode switch
         {
-            get
-            {
-                return TooltipMode switch
-                {
-                    CopyButtonTooltipMode.Full => "full",
-                    CopyButtonTooltipMode.Copy => "copy",
-                    CopyButtonTooltipMode.None => "none",
-                    _ => "full"
-                };
-            }
-        }
+            CopyButtonTooltipMode.Full => "full",
+            CopyButtonTooltipMode.Copy => "copy",
+            CopyButtonTooltipMode.None => "none",
+            _ => "full"
+        };
 
         private string FromElementIdAndAttribute
         {
@@ -166,45 +154,13 @@ namespace WebAwesomeBlazor.Components
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
 
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
-        #region State
-        private DotNetObjectReference<WACopyButton> objRef = default!;
-        #endregion
 
         #region Public Methods
         [JSInvokable]
@@ -221,5 +177,8 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
+        #region Private properties
+        protected override string? WAComponent => "wa-copy-button";
+        #endregion
     }
 }

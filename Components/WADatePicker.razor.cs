@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADatePicker<TValue> : WAComponentBase
+    public partial class WADatePicker<TValue> : WAComponentBase<WADatePicker<TValue>>
     {
         #region Parameters
 
@@ -171,22 +171,16 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         string DisabledDatesString
         {
@@ -219,83 +213,52 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        string FirstDayOfTheWeekString
+        string FirstDayOfTheWeekString => FirstDayOfWeek switch
         {
-            get
-            {
-                return FirstDayOfWeek switch
-                {
-                    DatePickerDayOfTheWeek.Sunday => "sun",
-                    DatePickerDayOfTheWeek.Monday => "mon",
-                    DatePickerDayOfTheWeek.Tuesday => "tue",
-                    DatePickerDayOfTheWeek.Wednesday => "wed",
-                    DatePickerDayOfTheWeek.Thursday => "thu",
-                    DatePickerDayOfTheWeek.Friday => "fri",
-                    DatePickerDayOfTheWeek.Saturday => "sat",
-                    _ => "auto"
-                };
-            }
-        }
+            DatePickerDayOfTheWeek.Sunday => "sun",
+            DatePickerDayOfTheWeek.Monday => "mon",
+            DatePickerDayOfTheWeek.Tuesday => "tue",
+            DatePickerDayOfTheWeek.Wednesday => "wed",
+            DatePickerDayOfTheWeek.Thursday => "thu",
+            DatePickerDayOfTheWeek.Friday => "fri",
+            DatePickerDayOfTheWeek.Saturday => "sat",
+            _ => "auto"
+        };
 
-        string SelectionModeString
+        string SelectionModeString => SelectionMode switch
         {
-            get
-            {
-                return SelectionMode switch
-                {
-                    DatePickerSelectionMode.Single => "single",
-                    DatePickerSelectionMode.Range => "range",
-                    _ => "single"
-                };
-            }
-        }
+            DatePickerSelectionMode.Single => "single",
+            DatePickerSelectionMode.Range => "range",
+            _ => "single"
+        };
 
 
-        string WeekdayFormatString
+        string WeekdayFormatString => WeekdayFormat switch
         {
-            get
-            {
-                return WeekdayFormat switch
-                {
-                    DatePickerWeekdayFormat.Narrow => "narrow",
-                    DatePickerWeekdayFormat.Short => "short",
-                    DatePickerWeekdayFormat.Long => "long",
-                    _ => "short"
-                };
-            }
-        }
+            DatePickerWeekdayFormat.Narrow => "narrow",
+            DatePickerWeekdayFormat.Short => "short",
+            DatePickerWeekdayFormat.Long => "long",
+            _ => "short"
+        };
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnComponentDefined()
         {
-
-            if (firstRender)
+            if (SelectionMode == DatePickerSelectionMode.Single)
             {
-
-
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-
-                if (SelectionMode == DatePickerSelectionMode.Single)
-                {
-                    await SetValueAsync(oldValue, Value);
-                }
-                else
-                {
-                    await SetValueRangeAsync(oldValueRange, ValueRange);
-                }
-
-                //await ValueChanged.InvokeAsync(Value);
+                await SetValueAsync(oldValue, Value);
             }
-
-            await base.OnAfterRenderAsync(firstRender);
-
+            else
+            {
+                await SetValueRangeAsync(oldValueRange, ValueRange);
+            }
         }
 
         protected override async Task OnInitializedAsync()
         {
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (!(typeof(TValue) == typeof(DateOnly)
                   || typeof(TValue) == typeof(DateOnly?)
@@ -303,10 +266,6 @@ namespace WebAwesomeBlazor.Components
                   || typeof(TValue) == typeof(DateTime?)
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
-
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= [];
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -341,24 +300,7 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
 
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
         #region Event Handlers
@@ -442,7 +384,7 @@ namespace WebAwesomeBlazor.Components
         private DateRange<TValue>? oldValueRange;
 
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WADatePicker<TValue>> objRef = default!;
+
         #endregion
 
         #region Private Methods
@@ -494,7 +436,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue is null || oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -518,7 +459,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValueRange is null || oldValueRange!.Equals(ValueRange))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -573,29 +513,33 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         public async Task GoToDateAsync(DateOnly date)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("pickerGoToDate", Id!, GetFormattedValue(date));
         }
 
         public async Task GoToDateAsync(DateTime date)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await GoToDateAsync(DateOnly.FromDateTime(date));
         }
 
         public async Task GoToTodayAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("pickerGoToToday", Id!);
         }
+        #endregion
+
+
+        #region Private properties
+        protected override string? WAComponent => "wa-date-picker";
         #endregion
     }
 

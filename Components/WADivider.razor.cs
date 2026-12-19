@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADivider : WAComponentBase
+    public partial class WADivider : WAComponentBase<WADivider>
     {
         #region Parameters
 
@@ -53,41 +53,33 @@ namespace WebAwesomeBlazor.Components
         #region Computed  Properties
 
         protected override string? StyleNames => BuildStyleNames(Style,
-            ($"--spacing: {Spacing}", !String.IsNullOrEmpty(Spacing)),
-            ($"--width: {Width}", !String.IsNullOrEmpty(Width)),
-            ($"--color: {Color}", !String.IsNullOrEmpty(Color)),
-            ($"--label-spacing: {LabelSpacing}", !String.IsNullOrEmpty(LabelSpacing)),
-            ($"--label-offset: {LabelOffset}", !String.IsNullOrEmpty(LabelOffset))
+            ($"--spacing: {Spacing}", !string.IsNullOrEmpty(Spacing)),
+            ($"--width: {Width}", !string.IsNullOrEmpty(Width)),
+            ($"--color: {Color}", !string.IsNullOrEmpty(Color)),
+            ($"--label-spacing: {LabelSpacing}", !string.IsNullOrEmpty(LabelSpacing)),
+            ($"--label-offset: {LabelOffset}", !string.IsNullOrEmpty(LabelOffset))
         );
 
-        string OrientationString
+        string OrientationString => Orientation switch
         {
-            get
-            {
-                return Orientation switch
-                {
-                    DividerOrientation.Horizontal => "horizontal",
-                    DividerOrientation.Vertical => "vertical",
-                    _ => "horizontal"
-                };
-            }
-        }
+            DividerOrientation.Horizontal => "horizontal",
+            DividerOrientation.Vertical => "vertical",
+            _ => "horizontal"
+        };
 
-        string LabelPlacementString
+        string LabelPlacementString => LabelPlacement switch
         {
-            get
-            {
-                return LabelPlacement switch
-                {
-                    DividerLabelPlacement.Center => "center",
-                    DividerLabelPlacement.Start => "start",
-                    DividerLabelPlacement.End => "end",
-                    _ => "center"
-                };
-            }
-        }
+            DividerLabelPlacement.Center => "center",
+            DividerLabelPlacement.Start => "start",
+            DividerLabelPlacement.End => "end",
+            _ => "center"
+        };
         #endregion
 
+
+        #region Private properties
+        protected override string? WAComponent => "wa-divider";
+        #endregion
 
     }
 }

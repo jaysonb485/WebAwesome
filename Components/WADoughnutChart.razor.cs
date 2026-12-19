@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADoughnutChart : WAComponentBase
+    public partial class WADoughnutChart : WAComponentBase<WADoughnutChart>
     {
         #region Parameters
 
@@ -12,6 +12,13 @@ namespace WebAwesomeBlazor.Components
 
         private string[] CategoryLabels = [];
 
+        #endregion
+
+        #region Lifecycle
+        protected override async Task OnInitializedAsync()
+        {
+            ModuleFileName = "./_content/WebAwesomeBlazor/WAChart.js";
+        }
         #endregion
 
         #region Computed  Properties
@@ -52,9 +59,13 @@ namespace WebAwesomeBlazor.Components
             var doughnutOptions = new { Cutout = ChartOptions.CutoutSize };
 
             var dataSets = new[] { new { label = DataSet.Label, data = DataSet.Data } };
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/WAChart.js");
+
             await SafeInvokeVoidAsync("render", Id!, CategoryLabels, dataSets, doughnutOptions);
         }
+        #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-doughnut-chart";
         #endregion
     }
 
@@ -138,6 +149,7 @@ namespace WebAwesomeBlazor.Components
             ChartGridLines.None => "none",
             _ => "both"
         };
+
 
     }
 

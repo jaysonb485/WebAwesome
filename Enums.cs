@@ -1486,6 +1486,56 @@ namespace WebAwesomeBlazor
         LeftEnd
     }
     #endregion
+    #region Timeline enums
+    public enum TimelineMarkerAlignment
+    {
+        [Description("start")]
+        Start,
+        [Description("center")]
+        Center,
+
+    }
+
+    public enum TimelineMarkerPlacement
+    {
+        [Description("start")]
+        Start,
+        [Description("center")]
+        Center,
+        [Description("alternate")]
+        Alternate
+    }
+
+    public enum TimelineOrientation
+    {
+        [Description("horizontal")]
+        Horizontal,
+        [Description("vertical")]
+        Vertical,
+        [Description("auto")]
+        Auto
+
+    }
+    #endregion
+
+    #region TimelineItem enums
+
+    public enum TimelineItemVariant
+    {
+        [Description("neutral")]
+        Neutral,
+        [Description("brand")]
+        Brand,
+        [Description("success")]
+        Success,
+        [Description("warning")]
+        Warning,
+        [Description("danger")]
+        Danger
+
+    }
+
+    #endregion
     #region Tooltip Enums
     [Flags]
     public enum TooltipTrigger

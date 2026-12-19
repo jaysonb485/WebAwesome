@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WARandomContent : WAComponentBase
+    public partial class WARandomContent : WAComponentBase<WARandomContent>
     {
         #region Parameters
         /// <summary>
@@ -61,8 +61,8 @@ namespace WebAwesomeBlazor.Components
 
         protected override string StyleNames => BuildStyleNames(Style,
             ($"--animation-duration: {AnimationDuration}ms", true),
-            ($"--animation-easing: {AnimationEasing}", !String.IsNullOrEmpty(AnimationEasing)),
-            ($"--animation-translate: {AnimationTranslate}", !String.IsNullOrEmpty(AnimationTranslate))
+            ($"--animation-easing: {AnimationEasing}", !string.IsNullOrEmpty(AnimationEasing)),
+            ($"--animation-translate: {AnimationTranslate}", !string.IsNullOrEmpty(AnimationTranslate))
         );
 
         int DisplayItemsComputed => Math.Max(1, DisplayItems);
@@ -88,38 +88,10 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -149,9 +121,10 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
-        #region State
-        private DotNetObjectReference<WARandomContent> objRef = default!;
-        #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-random-content";
+        #endregion    
+
 
 
 

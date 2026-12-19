@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAMarkdown : WAComponentBase
+    public partial class WAMarkdown : WAComponentBase<WAMarkdown>
     {
         #region Parameters
         /// <summary>
@@ -30,6 +30,11 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("updateContent", Id!, Markdown);
         }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-markdown";
+        #endregion    
+
     }
 
 

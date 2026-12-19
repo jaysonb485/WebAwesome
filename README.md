@@ -1,10 +1,10 @@
 ﻿I'm a hobbyist developer. This is an open source project to provide Blazor components for the Web Awesome UI framework. Feedback and contributions are welcome!
 # WebAwesomeBlazor
 
-Currently supports Web Awesome 3.15.0. 
+Currently supports Web Awesome 3.16.0. 
 
 # Changelog
-[Version 1.15.2](/docs/CHANGELOG.md)
+[Version 1.16.0](/docs/CHANGELOG.md)
 
 # Installation
 Get the latest package from [NuGet](https://www.nuget.org/packages/WebAwesomeBlazor/)
@@ -14,23 +14,44 @@ dotnet add package WebAwesomeBlazor
 
 # Usage
 
-## 1. Add Web Awesome style and javascript code
-### Free components
-Add the project code to your `App.razor` or `wwwroot/index.html` file in the `<head>` section along with the extra utility files for this package:
+## 1. Add Web Awesome assets
+### Free components (CDN)
+The simplest way to ensure your code always references the latest compatible Web Awesome version is to add the `WebAwesomeAssets` component to your `App.razor` file in the `<head>` section:
 ```HTML
-<link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.15.0/styles/webawesome.css">
-<script type="module" src="https://ka-f.webawesome.com/webawesome@3.15.0/webawesome.loader.js"></script>
+<html>
+<head>
+<WebAwesomeAssets />
+...
+</head>
 ```
 
 ### Web Awesome Pro components
-To use the Web Awesome Pro components, you'll need to register a [Web Awesome](https://webawesome.com/) project. 
-Once registered, copy the project code from the CDN tab in your project settings page into the `<head>` tag on `App.razor` or `wwwroot/index.html` file instead of the free component code above.
-Don't forget to also follow the instructions to add any relevant CSS classes to your `<html>` tag mentioned on the CDN page.
+To use the Web Awesome Pro components, you'll need to register a [Web Awesome](https://webawesome.com/) project. If using the default Web Awesome kit, you can add the `WebAwesomeAssets` component to your `App.razor` file in the `<head>` section as above, and set the WebAwesomeKitCode in your `Program.cs` file below.
+
+If using a custom Web Awesome kit, copy the project code from the CDN tab in your project settings page into the `<head>` tag on `App.razor` or `wwwroot/index.html` file instead of the free component code above.
+Don't forget to also follow the instructions to add any relevant CSS classes to your `<html>` tag mentioned on the CDN page. You'll need to make sure the Web Awesome version is updated on every release.
+
+### Self-hosted components
+Load the assets manually following the install instructions at [https://webawesome.com/docs#setup](https://webawesome.com/docs#setup).
+
 
 ## 2. Add Web Awesome Blazor components
 Initialize the Web Awesome Blazor services in your `Program.cs` file adding in your kit code:
 ```CSharp
 builder.Services.AddWebAwesome();
+```
+
+If using the `<WebAwesomeAssets />` component, you can configure additional options:
+```CSharp
+builder.Services.AddWebAwesome(options => 
+	{
+		options.WebAwesomeVersion = "3.15.0"; // Override the WebAwesome version.
+		options.WebAwesomeKitCode = ""; // Set your Web Awesome kit code. Not needed for free Web Awesome kits.
+        options.FontAwesomeProKitCode = ""; // Set your Font Awesome Pro kit code. Not needed for free Font Awesome kits.
+        options.FontAwesomeVariant = ""; // Change the default Font Awesome icon variant.
+		options.FontAwesomeFamily = ""; // Change the default Font Awesome icon family.
+	});
+
 ```
 
 Add the following to your `_Imports.razor` file:
@@ -45,6 +66,9 @@ You can then use the components in your Blazor pages, for example:
 ```HTML+Razor
 <WAButton OnClick="ButtonClicked" Appearance="ButtonAppearance.Outlined" Variant="ButtonVariant.Brand">Change value</WAButton>
 ```
+
+
+
 # Using Icons
 Throughout the library, many components use icons.
 Refer to [IconClass](/docs/IconClass.md) for usage.
@@ -53,6 +77,7 @@ Refer to [IconClass](/docs/IconClass.md) for usage.
 # Web Awesome components
 - [WAAccordion](/docs/WAAccordion.md)
   - [WAAccordionItem](/docs/WAAccordionItem.md)
+- [WAAmbiance](/docs/WAAmbiance.md)
 - [WAAnimatedImage](/docs/WAAnimatedImage.md)
 - [WAAnimation](/docs/WAAnimation.md)
 - [WAAvatar](/docs/WAAvatar.md)
@@ -126,6 +151,8 @@ Refer to [IconClass](/docs/IconClass.md) for usage.
 - [WATagInput](/docs/WATagInput.md)
 - [WATextArea](/docs/WATextArea.md)
 - [WATimeInput](/docs/WATimeInput.md)
+- [WATimeline](/docs/WATimeline.md)
+   - [WATimelineItem](/docs/WATimelineItem.md)
 - [WAToast](/docs/WAToast.md)
 - [WATooltip](/docs/WATooltip.md)
 - [WATree](/docs/WATree.md)

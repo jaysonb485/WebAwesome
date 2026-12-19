@@ -1,6 +1,7 @@
 ﻿@using System.Linq.Expressions
 @using Microsoft.AspNetCore.Components.Forms
-@inherits WAComponentBase
+@inherits WAComponentBase<WAColorPicker>
+
 <wa-color-picker @ref="@Element"
                  id="@Id"
                  @attributes="@AdditionalAttributes"

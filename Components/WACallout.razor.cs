@@ -2,7 +2,7 @@
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WACallout : WAComponentBase
+    public partial class WACallout : WAComponentBase<WACallout>
     {
         #region Parameters
 
@@ -35,58 +35,42 @@ namespace WebAwesomeBlazor.Components
 
         #region Computed  Properties
 
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    CalloutVariant.Brand => "brand",
-                    CalloutVariant.Success => "success",
-                    CalloutVariant.Neutral => "neutral",
-                    CalloutVariant.Warning => "warning",
-                    CalloutVariant.Danger => "danger",
-                    CalloutVariant.Inherit => "inherit",
-                    _ => "inherit"
-                };
-            }
-        }
+            CalloutVariant.Brand => "brand",
+            CalloutVariant.Success => "success",
+            CalloutVariant.Neutral => "neutral",
+            CalloutVariant.Warning => "warning",
+            CalloutVariant.Danger => "danger",
+            CalloutVariant.Inherit => "inherit",
+            _ => "inherit"
+        };
 
 
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    CalloutAppearance.Accent => "accent",
-                    CalloutAppearance.Filled => "filled",
-                    CalloutAppearance.FilledOutlined => "filled-outlined",
-                    CalloutAppearance.Outlined => "outlined",
-                    CalloutAppearance.Plain => "plain",
-                    _ => "filled-outlined"
-                };
-            }
-        }
+            CalloutAppearance.Accent => "accent",
+            CalloutAppearance.Filled => "filled",
+            CalloutAppearance.FilledOutlined => "filled-outlined",
+            CalloutAppearance.Outlined => "outlined",
+            CalloutAppearance.Plain => "plain",
+            _ => "filled-outlined"
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    CalloutSize.XSmall => "xs",
-                    CalloutSize.Small => "s",
-                    CalloutSize.Medium => "m",
-                    CalloutSize.Large => "l",
-                    CalloutSize.XLarge => "xl",
-                    CalloutSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            CalloutSize.XSmall => "xs",
+            CalloutSize.Small => "s",
+            CalloutSize.Medium => "m",
+            CalloutSize.Large => "l",
+            CalloutSize.XLarge => "xl",
+            CalloutSize.Inherit => "inherit",
+            _ => "m"
+        };
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-callout";
+        #endregion
 
     }
 }

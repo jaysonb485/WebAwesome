@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WALineChart : WAComponentBase
+    public partial class WALineChart : WAComponentBase<WALineChart>
     {
         #region Parameters
 
@@ -38,6 +38,13 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
+        #region Lifecycle
+        protected override async Task OnInitializedAsync()
+        {
+            ModuleFileName = "./_content/WebAwesomeBlazor/WAChart.js";
+        }
+        #endregion
+
         #region Public Methods
         public async Task RenderChartAsync(string[] categoryLabels, LineChartDataSet[] dataSets, LineChartOptions? lineChartOptions = null)
         {
@@ -45,10 +52,13 @@ namespace WebAwesomeBlazor.Components
             CategoryLabels = categoryLabels;
             ChartOptions = lineChartOptions ?? new();
             await InvokeAsync(StateHasChanged);
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/WAChart.js");
             await SafeInvokeVoidAsync("render", Id!, CategoryLabels, DataSets);
         }
         #endregion
+        #region Private properties
+        protected override string? WAComponent => "wa-line-chart";
+        #endregion    
+
     }
 
     public class LineChartDataSet
@@ -150,37 +160,25 @@ namespace WebAwesomeBlazor.Components
 
 
 
-        internal string LegendPositionString
+        internal string LegendPositionString => LegendPosition switch
         {
-            get
-            {
-                return LegendPosition switch
-                {
-                    ChartLegendPosition.Top => "top",
-                    ChartLegendPosition.Bottom => "bottom",
-                    ChartLegendPosition.Left => "left",
-                    ChartLegendPosition.Right => "right",
-                    ChartLegendPosition.Start => "start",
-                    ChartLegendPosition.End => "end",
-                    _ => "top",
-                };
-            }
-        }
+            ChartLegendPosition.Top => "top",
+            ChartLegendPosition.Bottom => "bottom",
+            ChartLegendPosition.Left => "left",
+            ChartLegendPosition.Right => "right",
+            ChartLegendPosition.Start => "start",
+            ChartLegendPosition.End => "end",
+            _ => "top",
+        };
 
-        internal string GridLinesString
+        internal string GridLinesString => GridLines switch
         {
-            get
-            {
-                return GridLines switch
-                {
-                    ChartGridLines.Both => "both",
-                    ChartGridLines.HorizontalOnly => "y",
-                    ChartGridLines.VerticalOnly => "x",
-                    ChartGridLines.None => "none",
-                    _ => "both"
-                };
-            }
-        }
+            ChartGridLines.Both => "both",
+            ChartGridLines.HorizontalOnly => "y",
+            ChartGridLines.VerticalOnly => "x",
+            ChartGridLines.None => "none",
+            _ => "both"
+        };
 
     }
 

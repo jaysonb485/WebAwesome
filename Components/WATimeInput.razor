@@ -4,7 +4,7 @@
 @using System.Globalization
 
 @typeparam TValue
-@inherits WAComponentBase
+@inherits WAComponentBase<WATimeInput<TValue>>
 
 <wa-time-input @ref="@Element"
                id="@Id"

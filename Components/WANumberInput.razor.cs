@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WANumberInput<TValue> : WAComponentBase
+    public partial class WANumberInput<TValue> : WAComponentBase<WANumberInput<TValue>>
     {
         #region Parameters
         [CascadingParameter] private EditContext EditContext { get; set; } = default!;
@@ -161,121 +161,71 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string AppearanceString
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    NumberInputAppearance.Filled => "filled",
-                    NumberInputAppearance.Outlined => "outlined",
-                    NumberInputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                };
-            }
-        }
-        string SizeString
+            NumberInputAppearance.Filled => "filled",
+            NumberInputAppearance.Outlined => "outlined",
+            NumberInputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+        };
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    NumberInputSize.XSmall => "xs",
-                    NumberInputSize.Small => "s",
-                    NumberInputSize.Medium => "m",
-                    NumberInputSize.Large => "l",
-                    NumberInputSize.XLarge => "xl",
-                    NumberInputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            NumberInputSize.XSmall => "xs",
+            NumberInputSize.Small => "s",
+            NumberInputSize.Medium => "m",
+            NumberInputSize.Large => "l",
+            NumberInputSize.XLarge => "xl",
+            NumberInputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
-        string EnterKeyHintString
+        string EnterKeyHintString => EnterKeyHint switch
         {
-            get
-            {
-                return EnterKeyHint switch
-                {
-                    NumberInputEnterKeyHint.Enter => "enter",
-                    NumberInputEnterKeyHint.Done => "done",
-                    NumberInputEnterKeyHint.Go => "go",
-                    NumberInputEnterKeyHint.Next => "next",
-                    NumberInputEnterKeyHint.Previous => "previous",
-                    NumberInputEnterKeyHint.Search => "search",
-                    NumberInputEnterKeyHint.Send => "send",
-                    _ => string.Empty
-                };
-            }
-        }
+            NumberInputEnterKeyHint.Enter => "enter",
+            NumberInputEnterKeyHint.Done => "done",
+            NumberInputEnterKeyHint.Go => "go",
+            NumberInputEnterKeyHint.Next => "next",
+            NumberInputEnterKeyHint.Previous => "previous",
+            NumberInputEnterKeyHint.Search => "search",
+            NumberInputEnterKeyHint.Send => "send",
+            _ => string.Empty
+        };
 
-        string InputModeString
+        string InputModeString => typeof(TValue) switch
         {
-            get
-            {
-                return typeof(TValue) switch
-                {
-                    Type t when t == typeof(float) || t == typeof(float?) || t == typeof(double) || t == typeof(double?) || t == typeof(decimal) || t == typeof(decimal?) => "decimal",
-                    _ => "numeric"
-                };
-            }
-        }
+            Type t when t == typeof(float) || t == typeof(float?) || t == typeof(double) || t == typeof(double?) || t == typeof(decimal) || t == typeof(decimal?) => "decimal",
+            _ => "numeric"
+        };
         #endregion
 
         #region Lifecycle
 
 
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
+
+        protected override async Task OnComponentDefined()
         {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
 
-                }
-                catch (JSDisconnectedException)
-                {
-                }
+            var currentValue = Value; // object
 
-                objRef?.Dispose();
+            if (currentValue is null || !TryParseValue(currentValue, out var value))
+                Value = default!;
+            //else if (Min is not null && IsLeftGreaterThanRight(Min, Value)) // value < min
+            //    Value = Min;
+            //else if (Max is not null && IsLeftGreaterThanRight(Value, Max)) // value > max
+            //    Value = Max;
+            else
+                Value = value;
 
-            }
+            await SetValueAsync(Value);
 
-        }
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-
-
-                var currentValue = Value; // object
-
-                if (currentValue is null || !TryParseValue(currentValue, out var value))
-                    Value = default!;
-                //else if (Min is not null && IsLeftGreaterThanRight(Min, Value)) // value < min
-                //    Value = Min;
-                //else if (Max is not null && IsLeftGreaterThanRight(Value, Max)) // value > max
-                //    Value = Max;
-                else
-                    Value = value;
-
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value!);
-
-                await ValueChanged.InvokeAsync(Value);
-            }
-
-            await base.OnAfterRenderAsync(firstRender);
+            //await ValueChanged.InvokeAsync(Value);
         }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (Min is not null && Max is not null && (Min > Max))
                 throw new InvalidOperationException("The Min parameter value is greater than the Max parameter value.");
@@ -297,7 +247,6 @@ namespace WebAwesomeBlazor.Components
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
 
-            AdditionalAttributes ??= new Dictionary<string, object>();
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -322,7 +271,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, Value);
             }
 
@@ -334,8 +282,6 @@ namespace WebAwesomeBlazor.Components
             {
                 previousValue = Value;
 
-                // Run your JS update logic here
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, Value!);
             }
         }
@@ -362,7 +308,6 @@ namespace WebAwesomeBlazor.Components
 
         #region State
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WANumberInput<TValue>> objRef = default!;
         private string step = default!;
         private TValue previousValue = default!;
 
@@ -583,38 +528,51 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetValueAsync(TValue value)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", Id!, value!);
             await ValueChanged.InvokeAsync(value);
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(TValue value) => _ = SetValueAsync(value);
+        public void SetValue(TValue value)
+        {
+            _ = SetValueAsync(value);
+        }
 
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
 
         public async Task StepUpAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-            await SafeInvokeVoidAsync("numberInputStepUp", Id!, objRef);
+            await SafeInvokeVoidAsync("numberInputStepUp", Id!, ObjRef!);
         }
 
-        public void StepUp() => _ = StepUpAsync();
+        public void StepUp()
+        {
+            _ = StepUpAsync();
+        }
 
         public async Task StepDownAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-            await SafeInvokeVoidAsync("numberInputStepDown", Id!, objRef);
+            await SafeInvokeVoidAsync("numberInputStepDown", Id!, ObjRef!);
         }
 
-        public void StepDown() => _ = StepDownAsync();
+        public void StepDown()
+        {
+            _ = StepDownAsync();
+        }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-number-input";
+        #endregion    
+
 
     }
 

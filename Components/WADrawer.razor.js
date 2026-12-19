@@ -1,10 +1,10 @@
-﻿export function initialize(elementId, dotnetHelper) {
-    const element = document.getElementById(elementId);
+﻿export function initialize(element, dotnetHelper) {
+
     if (!element) return null;
 
     // Capture handler so it can be removed later
     const onAfterHide = (event) => {
-        if (event.target.id === elementId) {
+        if (event.target.id === element.id) {
             dotnetHelper.invokeMethodAsync('HandleDialogClosed', event.target.id);
         }
     };

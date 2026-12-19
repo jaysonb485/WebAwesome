@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAVideo : WAComponentBase
+    public partial class WAVideo : WAComponentBase<WAVideo>
     {
         #region Parameters
         /// <summary>
@@ -183,71 +183,32 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string ControlsString
+        string ControlsString => Controls switch
         {
-            get
-            {
-                return Controls switch
-                {
-                    VideoControls.None => "none",
-                    VideoControls.Full => "full",
-                    VideoControls.Standard => "standard",
-                    _ => "standard"
-                };
-            }
-        }
+            VideoControls.None => "none",
+            VideoControls.Full => "full",
+            VideoControls.Standard => "standard",
+            _ => "standard"
+        };
 
-        string PreloadString
+        string PreloadString => Preload switch
         {
-            get
-            {
-                return Preload switch
-                {
-                    VideoPreload.Auto => "auto",
-                    VideoPreload.Metadata => "metadata",
-                    VideoPreload.None => "none",
-                    _ => "metadata"
-                };
-            }
-        }
+            VideoPreload.Auto => "auto",
+            VideoPreload.Metadata => "metadata",
+            VideoPreload.None => "none",
+            _ => "metadata"
+        };
 
 
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
 
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
         #endregion
@@ -393,10 +354,9 @@ namespace WebAwesomeBlazor.Components
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAVideo> objRef = default!;
-        #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-video";
+        #endregion  
 
 
     }

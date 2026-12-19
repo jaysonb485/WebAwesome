@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WASplitPanel : WAComponentBase
+    public partial class WASplitPanel : WAComponentBase<WASplitPanel>
     {
         #region Parameters
         /// <summary>
@@ -99,83 +99,39 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string OrientationString
+        string OrientationString => Orientation switch
         {
-            get
-            {
-                return Orientation switch
-                {
-                    SplitPanelOrientation.Horizontal => "horizontal",
-                    SplitPanelOrientation.Vertical => "vertical",
-                    _ => "horizontal"
-                };
-            }
-        }
+            SplitPanelOrientation.Horizontal => "horizontal",
+            SplitPanelOrientation.Vertical => "vertical",
+            _ => "horizontal"
+        };
 
-        string? PrimaryPanelString
+        string? PrimaryPanelString => PrimaryPanel switch
         {
-            get
-            {
-                return PrimaryPanel switch
-                {
-                    SplitPanelPrimaryPanel.Start => "start",
-                    SplitPanelPrimaryPanel.End => "end",
-                    _ => null
-                };
-            }
-        }
+            SplitPanelPrimaryPanel.Start => "start",
+            SplitPanelPrimaryPanel.End => "end",
+            _ => null
+        };
 
         protected override string StyleNames => BuildStyleNames(Style,
-            ($"--min: {PrimaryMinWidth}", !String.IsNullOrEmpty(PrimaryMinWidth)),
-            ($"--max: {PrimaryMaxWidth}", !String.IsNullOrEmpty(PrimaryMaxWidth)),
-            ($"height: {Height}", !String.IsNullOrEmpty(Height)),
-            ($"width: {Width}", !String.IsNullOrEmpty(Width))
+            ($"--min: {PrimaryMinWidth}", !string.IsNullOrEmpty(PrimaryMinWidth)),
+            ($"--max: {PrimaryMaxWidth}", !string.IsNullOrEmpty(PrimaryMaxWidth)),
+            ($"height: {Height}", !string.IsNullOrEmpty(Height)),
+            ($"width: {Width}", !string.IsNullOrEmpty(Width))
         );
         #endregion
 
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            await base.OnAfterRenderAsync(firstRender);
-            if (firstRender)
-            {
-
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-
-                objRef?.Dispose();
-
-            }
-
-        }
 
         protected override async Task OnInitializedAsync()
         {
-            objRef ??= DotNetObjectReference.Create(this);
+            InitJS = true;
             await base.OnInitializedAsync();
         }
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WASplitPanel> objRef = default!;
-        #endregion
 
         #region Private Methods
         [JSInvokable]
@@ -188,6 +144,10 @@ namespace WebAwesomeBlazor.Components
         }
 
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-split-panel";
+        #endregion  
     }
 
 

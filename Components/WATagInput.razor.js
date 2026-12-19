@@ -1,10 +1,9 @@
-﻿export function setValue(elementId, newValue) {
-    let element = document.getElementById(elementId);
+﻿export function setValue(element, newValue) {
     if (!element) return;
     element.value = newValue;
 }
 
-export function initialize(elementId, dotnetHelper, setValue) {
+export function setUp(elementId, dotnetHelper, setValue) {
     const element = document.getElementById(elementId);
     if (!element) return null;
 

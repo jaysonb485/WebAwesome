@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAInputDateTime<TValue> : WAComponentBase
+    public partial class WAInputDateTime<TValue> : WAComponentBase<WAInputDateTime<TValue>>
     {
         #region Parameters
         /// <summary>
@@ -133,84 +133,63 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string InputTypeString
+        string InputTypeString => InputType switch
         {
-            get
-            {
-                return InputType switch
-                {
-                    DateTimeInputType.Date => "date",
-                    DateTimeInputType.DateTimeLocal => "datetime-local",
-                    DateTimeInputType.Time => "time",
-                    DateTimeInputType.Text => "text",
-                    _ => "datetime-local"
-                };
-            }
-        }
-        string AppearanceString
+            DateTimeInputType.Date => "date",
+            DateTimeInputType.DateTimeLocal => "datetime-local",
+            DateTimeInputType.Time => "time",
+            DateTimeInputType.Text => "text",
+            _ => "datetime-local"
+        };
+        string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    InputAppearance.Filled => "filled",
-                    InputAppearance.Outlined => "outlined",
-                    InputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            InputAppearance.Filled => "filled",
+            InputAppearance.Outlined => "outlined",
+            InputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        string SizeString
+        string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    InputSize.XSmall => "xs",
-                    InputSize.Small => "s",
-                    InputSize.Medium => "m",
-                    InputSize.Large => "l",
-                    InputSize.XLarge => "xl",
-                    InputSize.Inherit => "inherit",
-                    _ => "m"
-                };
-            }
-        }
+            InputSize.XSmall => "xs",
+            InputSize.Small => "s",
+            InputSize.Medium => "m",
+            InputSize.Large => "l",
+            InputSize.XLarge => "xl",
+            InputSize.Inherit => "inherit",
+            _ => "m"
+        };
 
         #endregion
 
         #region Lifecycle
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnComponentDefined()
         {
 
-            if (firstRender)
+
+            var currentValue = Value;
+
+            if (currentValue is null || !TryParseValue(currentValue, out var value))
             {
-                var currentValue = Value;
-
-                if (currentValue is null || !TryParseValue(currentValue, out var value))
-                {
-                    Value = default!;
-                }
-                else
-                {
-                    Value = value;
-                }
-
-                formattedValue = GetFormattedValue(Value!);
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, Value!);
-
-                //await ValueChanged.InvokeAsync(Value);
+                Value = default!;
+            }
+            else
+            {
+                Value = value;
             }
 
-            await base.OnAfterRenderAsync(firstRender);
+            formattedValue = GetFormattedValue(Value!);
+            await SetValueAsync(default!, Value);
+
+            //await ValueChanged.InvokeAsync(Value);
 
         }
 
         protected override async Task OnInitializedAsync()
         {
+            InitJS = true;
+            ModuleFileName = "./_content/WebAwesomeBlazor/Components/WAInput.razor.js";
 
             if (!(typeof(TValue) == typeof(DateOnly)
                   || typeof(TValue) == typeof(DateOnly?)
@@ -221,14 +200,10 @@ namespace WebAwesomeBlazor.Components
                  ))
                 throw new InvalidOperationException($"{typeof(TValue)} is not supported.");
 
-            objRef ??= DotNetObjectReference.Create(this);
 
-            AdditionalAttributes ??= new Dictionary<string, object>();
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
-
-            Disabled = Disabled;
 
             await base.OnInitializedAsync();
         }
@@ -245,24 +220,7 @@ namespace WebAwesomeBlazor.Components
             }
         }
 
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-                }
-                catch (JSDisconnectedException)
-                {
-                }
 
-                objRef?.Dispose();
-
-            }
-
-        }
         #endregion
 
         #region Event Handlers
@@ -313,7 +271,6 @@ namespace WebAwesomeBlazor.Components
         private readonly string defaultTimeOnlyFormat = "HH:mm";
 
         private FieldIdentifier fieldIdentifier = default!;
-        private DotNetObjectReference<WAInputDateTime<TValue>> objRef = default!;
         #endregion
 
         #region Private Methods
@@ -368,7 +325,6 @@ namespace WebAwesomeBlazor.Components
 
             if (oldValue!.Equals(Value))
             {
-                await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
                 await SafeInvokeVoidAsync("setValue", Id!, formattedValue);
             }
 
@@ -435,12 +391,18 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetFocusAsync()
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setFocus", Id!);
         }
 
-        public void SetFocus() => _ = SetFocusAsync();
+        public void SetFocus()
+        {
+            _ = SetFocusAsync();
+        }
         #endregion
+
+        #region Private properties
+        protected override string? WAComponent => "wa-input";
+        #endregion        
     }
 
 

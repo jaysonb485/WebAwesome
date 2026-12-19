@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADetails : WAComponentBase
+    public partial class WADetails : WAComponentBase<WADetails>
     {
         #region Parameters
         /// <summary>
@@ -80,79 +80,33 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string AppearanceString
+        private string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    DetailsAppearance.Filled => "filled",
-                    DetailsAppearance.FilledOutlined => "filled-outlined",
-                    DetailsAppearance.Outlined => "outlined",
-                    DetailsAppearance.Plain => "plain",
-                    _ => "outlined"
-                };
-            }
-        }
+            DetailsAppearance.Filled => "filled",
+            DetailsAppearance.FilledOutlined => "filled-outlined",
+            DetailsAppearance.Outlined => "outlined",
+            DetailsAppearance.Plain => "plain",
+            _ => "outlined"
+        };
 
-        private string IconPlacementString
+        private string IconPlacementString => IconPlacement switch
         {
-            get
-            {
-                return IconPlacement switch
-                {
-                    DetailsIconPlacement.End => "end",
-                    DetailsIconPlacement.Start => "start",
-                    _ => "end"
-                };
-            }
-        }
+            DetailsIconPlacement.End => "end",
+            DetailsIconPlacement.Start => "start",
+            _ => "end"
+        };
         #endregion
 
 
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
-            AdditionalAttributes ??= new Dictionary<string, object>();
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-
-            }
-
-        }
-
         #endregion
 
-        #region State
-        private DotNetObjectReference<WADetails> objRef = default!;
-        #endregion
 
         #region Public Methods
         /// <summary>
@@ -163,7 +117,11 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("show", Id!);
         }
 
-        public void Show() => _ = ShowAsync();
+        public void Show()
+        {
+            _ = ShowAsync();
+        }
+
         /// <summary>
         /// Hides the details.
         /// </summary>
@@ -172,7 +130,10 @@ namespace WebAwesomeBlazor.Components
             await SafeInvokeVoidAsync("hide", Id!);
         }
 
-        public void Hide() => _ = HideAsync();
+        public void Hide()
+        {
+            _ = HideAsync();
+        }
 
         [JSInvokable]
         public void HandleDetailsShow()
@@ -187,5 +148,9 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
+
+        #region Private properties
+        protected override string? WAComponent => "wa-details";
+        #endregion
     }
 }

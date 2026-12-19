@@ -3,7 +3,7 @@ using Microsoft.JSInterop;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WAAccordion : WAComponentBase
+    public partial class WAAccordion : WAComponentBase<WAAccordion>
     {
         #region Parameters
         /// <summary>
@@ -30,119 +30,70 @@ namespace WebAwesomeBlazor.Components
         [Parameter]
         public AccordionIconPlacement IconPlacement { get; set; } = AccordionIconPlacement.End;
 
+        /// <summary>
+        /// Emitted after an item finishes expanding.
+        /// </summary>
+        [Parameter]
+        public EventCallback<string> ItemExpanded { get; set; }
+
+        /// <summary>
+        /// Emitted after an item finishes collapsing.
+        /// </summary>
+        [Parameter]
+        public EventCallback<string> ItemCollapsed { get; set; }
+
         #endregion
 
         #region Computed  Properties
-        private string ModeString
+        private string ModeString => Mode switch
         {
-            get
-            {
-                return Mode switch
-                {
-                    AccordionMode.Single => "single",
-                    AccordionMode.Multiple => "multiple",
-                    AccordionMode.SingleCollapsible => "single-collapsible",
-                    _ => "multiple"
-                };
-            }
-        }
+            AccordionMode.Single => "single",
+            AccordionMode.Multiple => "multiple",
+            AccordionMode.SingleCollapsible => "single-collapsible",
+            _ => "multiple"
+        };
 
-        private string HeadingLevelString
+        private string HeadingLevelString => HeadingLevel switch
         {
-            get
-            {
-                return HeadingLevel switch
-                {
-                    AccordionHeadingLevel.H1 => "1",
-                    AccordionHeadingLevel.H2 => "2",
-                    AccordionHeadingLevel.H3 => "3",
-                    AccordionHeadingLevel.H4 => "4",
-                    AccordionHeadingLevel.H5 => "5",
-                    AccordionHeadingLevel.H6 => "6",
-                    AccordionHeadingLevel.None => "none",
-                    _ => "3"
-                };
-            }
-        }
+            AccordionHeadingLevel.H1 => "1",
+            AccordionHeadingLevel.H2 => "2",
+            AccordionHeadingLevel.H3 => "3",
+            AccordionHeadingLevel.H4 => "4",
+            AccordionHeadingLevel.H5 => "5",
+            AccordionHeadingLevel.H6 => "6",
+            AccordionHeadingLevel.None => "none",
+            _ => "3"
+        };
 
-        private string AppearanceString
+        private string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    AccordionAppearance.Outlined => "outlined",
-                    AccordionAppearance.Filled => "filled",
-                    AccordionAppearance.Plain => "plain",
-                    AccordionAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                };
-            }
-        }
+            AccordionAppearance.Outlined => "outlined",
+            AccordionAppearance.Filled => "filled",
+            AccordionAppearance.Plain => "plain",
+            AccordionAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+        };
 
-        private string IconPlacementString
+        private string IconPlacementString => IconPlacement switch
         {
-            get
-            {
-                return IconPlacement switch
-                {
-                    AccordionIconPlacement.Start => "start",
-                    AccordionIconPlacement.End => "end",
-                    _ => "end"
-                };
-            }
-        }
+            AccordionIconPlacement.Start => "start",
+            AccordionIconPlacement.End => "end",
+            _ => "end"
+        };
+
+
         #endregion
         #region Lifecycle
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-
             AdditionalAttributes ??= [];
-
+            InitJS = true;
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef);
-            }
-        }
-
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-                objRef?.Dispose();
-            }
-
-        }
 
         #endregion
 
-        #region State
-        private DotNetObjectReference<WAAccordion> objRef = default!;
-        #endregion
-
-        #region Event Handlers
-        [JSInvokable]
-        public async Task HandleSelectionChanged(string[] selectedIds)
-        {
-            //if (SelectionChanged.HasDelegate) await SelectionChanged.InvokeAsync(selectedIds);
-        }
-        #endregion
 
         #region Public Methods
         /// <summary>
@@ -150,17 +101,47 @@ namespace WebAwesomeBlazor.Components
         /// </summary>
         public async Task ExpandAllAsync()
         {
-            await SafeInvokeVoidAsync("expandAll", Id!);
+            await SafeInvokeVoidAsync("expandAll", Element!);
         }
 
-        public void ExpandAll() => _ = ExpandAllAsync();
+        public void ExpandAll()
+        {
+            _ = ExpandAllAsync();
+        }
 
         public async Task CollapseAllAsync()
         {
-            await SafeInvokeVoidAsync("collapseAll", Id!);
+            await SafeInvokeVoidAsync("collapseAll", Element!);
         }
 
-        public void CollapseAll() => _ = CollapseAllAsync();
+        public void CollapseAll()
+        {
+            _ = CollapseAllAsync();
+        }
+        #endregion
+
+        #region Event Handlers
+        [JSInvokable]
+        public async Task HandleItemExpanded(string elementId)
+        {
+            if (ItemExpanded.HasDelegate)
+            {
+                await ItemExpanded.InvokeAsync(elementId);
+            }
+        }
+
+        [JSInvokable]
+        public async Task HandleItemCollapsed(string elementId)
+        {
+            if (ItemCollapsed.HasDelegate)
+            {
+                await ItemCollapsed.InvokeAsync(elementId);
+            }
+        }
+        #endregion
+
+        #region Private Properties
+        protected override string? WAComponent => "wa-accordion";
         #endregion
     }
 

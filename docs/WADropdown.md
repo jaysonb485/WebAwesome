@@ -11,9 +11,9 @@
 ```
 
 ### Description
-A brief description of what the Component Name does and its purpose within the Vengage WebAwesome library.
+Dropdowns display a list of options triggered by a button or other element. They support keyboard navigation, submenus, and checkable items for building menus and context actions.
 
-[Web Awesome docs](https://webawesome.com/docs/component)
+[Web Awesome docs](https://webawesome.com/docs/components/dropdown/)
 
 ### Properties
 | Property | Type   | Default | Description                              |

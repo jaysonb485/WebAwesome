@@ -1,6 +1,6 @@
 ﻿
-export function initialize(elementId, dotnetHelper) {
-    const element = document.getElementById(elementId);
+export function initialize(element, dotnetHelper) {
+
     if (!element) return;
 
     const onChange = (event) => {

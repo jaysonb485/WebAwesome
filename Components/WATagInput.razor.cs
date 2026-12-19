@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WATagInput : WAComponentBase
+    public partial class WATagInput : WAComponentBase<WATagInput>
     {
         #region Parameters
         /// <summary>
@@ -140,88 +140,46 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        private string AppearanceString
+        private string AppearanceString => Appearance switch
         {
-            get
-            {
-                return Appearance switch
-                {
-                    TagInputAppearance.Filled => "filled",
-                    TagInputAppearance.Outlined => "outlined",
-                    TagInputAppearance.FilledOutlined => "filled-outlined",
-                    _ => "outlined"
-                    //Only filled and outlined are valid for inputs
-                };
-            }
-        }
+            TagInputAppearance.Filled => "filled",
+            TagInputAppearance.Outlined => "outlined",
+            TagInputAppearance.FilledOutlined => "filled-outlined",
+            _ => "outlined"
+            //Only filled and outlined are valid for inputs
+        };
 
-        private string SizeString
+        private string SizeString => Size switch
         {
-            get
-            {
-                return Size switch
-                {
-                    TagInputSize.XSmall => "xs",
-                    TagInputSize.Small => "s",
-                    TagInputSize.Medium => "m",
-                    TagInputSize.Large => "l",
-                    TagInputSize.XLarge => "xl",
-                    _ => "m"
-                };
-            }
-        }
+            TagInputSize.XSmall => "xs",
+            TagInputSize.Small => "s",
+            TagInputSize.Medium => "m",
+            TagInputSize.Large => "l",
+            TagInputSize.XLarge => "xl",
+            _ => "m"
+        };
 
 
-        private string AutoCapitalizeString
+        private string AutoCapitalizeString => AutoCapitalize switch
         {
-            get
-            {
-                return AutoCapitalize switch
-                {
-                    TagInputAutoCapitalize.Off => "off",
-                    TagInputAutoCapitalize.On => "on",
-                    TagInputAutoCapitalize.None => "none",
-                    TagInputAutoCapitalize.Sentences => "sentences",
-                    TagInputAutoCapitalize.Words => "words",
-                    TagInputAutoCapitalize.Characters => "characters",
-                    _ => ""
-                };
-            }
-        }
+            TagInputAutoCapitalize.Off => "off",
+            TagInputAutoCapitalize.On => "on",
+            TagInputAutoCapitalize.None => "none",
+            TagInputAutoCapitalize.Sentences => "sentences",
+            TagInputAutoCapitalize.Words => "words",
+            TagInputAutoCapitalize.Characters => "characters",
+            _ => ""
+        };
 
-        private string ValueString
-        {
-            get
-            {
-                return string.Join(Delimiter, Value ?? []);
-            }
-        }
+        private string ValueString => string.Join(Delimiter, Value ?? []);
         #endregion
 
 
         #region Lifecycle
-        protected override async ValueTask DisposeAsyncCore(bool disposing)
-        {
-            if (disposing)
-            {
-                try
-                {
-                    if (_instance is not null)
-                        await _instance.InvokeVoidAsync("dispose");
-
-                    objRef?.Dispose();
-                }
-                catch (JSDisconnectedException)
-                {
-                }
-            }
-
-        }
 
         protected override void OnInitialized()
         {
-            objRef ??= DotNetObjectReference.Create(this);
-            AdditionalAttributes ??= new Dictionary<string, object>();
+            InitJS = true;
 
             if (ValueExpression != null)
                 fieldIdentifier = FieldIdentifier.Create(ValueExpression);
@@ -229,14 +187,6 @@ namespace WebAwesomeBlazor.Components
             base.OnInitialized();
         }
 
-        protected override async Task OnAfterRenderAsync(bool FirstRender)
-        {
-            if (FirstRender)
-            {
-                await LoadModuleAsync();
-                _instance = await SafeInvokeAsync<IJSObjectReference>("initialize", Id!, objRef, ValueString!);
-            }
-        }
 
         protected override async Task OnParametersSetAsync()
         {
@@ -289,7 +239,6 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region State
-        private DotNetObjectReference<WATagInput> objRef = default!;
         private FieldIdentifier fieldIdentifier = default!;
         private string[] previousValue = [];
         #endregion
@@ -305,15 +254,19 @@ namespace WebAwesomeBlazor.Components
         #region Public Methods
         public async Task SetValueAsync(string[] value)
         {
-            await LoadModuleAsync("./_content/WebAwesomeBlazor/Components/WAInput.razor.js");
             await SafeInvokeVoidAsync("setValue", Id!, value!);
             await ValueChanged.InvokeAsync(value);
             EditContext?.NotifyFieldChanged(fieldIdentifier);
         }
 
-        public void SetValue(string[] value) => _ = SetValueAsync(value);
+        public void SetValue(string[] value)
+        {
+            _ = SetValueAsync(value);
+        }
         #endregion
-
+        #region Private properties
+        protected override string? WAComponent => "wa-tag-input";
+        #endregion  
     }
 
 

@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace WebAwesomeBlazor.Components
 {
-    public partial class WADropdownItem : WAComponentBase
+    public partial class WADropdownItem : WAComponentBase<WADropdownItem>
     {
         #region Parameters
         /// <summary>
@@ -87,20 +82,14 @@ namespace WebAwesomeBlazor.Components
         #endregion
 
         #region Computed  Properties
-        string VariantString
+        string VariantString => Variant switch
         {
-            get
-            {
-                return Variant switch
-                {
-                    DropdownItemVariant.Default => "default",
-                    DropdownItemVariant.Danger => "danger",
-                    _ => "default"
-                };
-            }
-        }
+            DropdownItemVariant.Default => "default",
+            DropdownItemVariant.Danger => "danger",
+            _ => "default"
+        };
         #endregion
-        
+
         #region Private Methods
         private async Task Clicked(MouseEventArgs e)
         {
@@ -148,5 +137,9 @@ namespace WebAwesomeBlazor.Components
         }
         #endregion
 
+
+        #region Private properties
+        protected override string? WAComponent => "wa-dropdown-item";
+        #endregion        
     }
 }
