@@ -45,7 +45,7 @@ If using the `<WebAwesomeAssets />` component, you can configure additional opti
 ```CSharp
 builder.Services.AddWebAwesome(options => 
 	{
-		options.WebAwesomeVersion = "3.15.0"; // Override the WebAwesome version.
+		options.WebAwesomeVersion = "3.16.0"; // Override the WebAwesome version.
 		options.WebAwesomeKitCode = ""; // Set your Web Awesome kit code. Not needed for free Web Awesome kits.
         options.FontAwesomeProKitCode = ""; // Set your Font Awesome Pro kit code. Not needed for free Font Awesome kits.
         options.FontAwesomeVariant = ""; // Change the default Font Awesome icon variant.
